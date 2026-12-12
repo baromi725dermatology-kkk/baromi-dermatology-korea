@@ -5,6 +5,8 @@ import {SmsQuickComposer} from './SmsQuickComposer';
 
 interface VideoAnalysisSectionProps {
   onOpenBooking: (presetTreatment?: string) => void;
+  consultTab?: 'gform' | 'sms';
+  onChangeConsultTab?: (tab: 'gform' | 'sms') => void;
 }
 
 const MAGENTA_SPECIALTIES = [
@@ -73,10 +75,20 @@ const VIDEO_CHAPTERS = [
   },
 ];
 
-export function VideoAnalysisSection({onOpenBooking}: VideoAnalysisSectionProps) {
+export function VideoAnalysisSection({
+  onOpenBooking,
+  consultTab: controlledConsultTab,
+  onChangeConsultTab,
+}: VideoAnalysisSectionProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [activeChapterId, setActiveChapterId] = useState<string>(VIDEO_CHAPTERS[0].id);
-  const [consultTab, setConsultTab] = useState<'gform' | 'sms'>('gform');
+  const [internalConsultTab, setInternalConsultTab] = useState<'gform' | 'sms'>('gform');
+
+  const consultTab = controlledConsultTab ?? internalConsultTab;
+  const setConsultTab = (nextTab: 'gform' | 'sms') => {
+    setInternalConsultTab(nextTab);
+    onChangeConsultTab?.(nextTab);
+  };
 
   const activeChapter =
     VIDEO_CHAPTERS.find((c) => c.id === activeChapterId) || VIDEO_CHAPTERS[0];
@@ -153,7 +165,7 @@ export function VideoAnalysisSection({onOpenBooking}: VideoAnalysisSectionProps)
                   </h3>
                 </div>
                 <span className="text-xs font-medium text-[#C21875]">
-                  클릭 시 하단 예약으로 연결
+                  클릭 시 간편 상담창 연결
                 </span>
               </div>
 
@@ -246,7 +258,10 @@ export function VideoAnalysisSection({onOpenBooking}: VideoAnalysisSectionProps)
             </div>
 
             {/* 3. Adjacent Consultation Window right below the analysis */}
-            <div className="bg-[#FFFFFF] border border-[#E5E0D8] rounded-2xl p-6 sm:p-7">
+            <div
+              id="consult-window"
+              className="scroll-mt-24 bg-[#FFFFFF] border border-[#E5E0D8] rounded-2xl p-6 sm:p-7"
+            >
               <div
                 role="tablist"
                 aria-label="상담 방식 선택"

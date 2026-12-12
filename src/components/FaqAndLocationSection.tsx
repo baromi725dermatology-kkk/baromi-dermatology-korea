@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {ChevronDown, Copy, MapPin, Phone} from 'lucide-react';
-import {CLINIC_FAQS, CLINIC_INFO} from '../data/clinicData';
+import {buildSmsUri, CLINIC_FAQS, CLINIC_INFO} from '../data/clinicData';
 import {GoogleFormConsultCard} from './GoogleFormConsultCard';
 
 export function FaqAndLocationSection() {
@@ -201,9 +201,7 @@ export function FaqAndLocationSection() {
             <div className="mt-6 pt-5 border-t border-[#E5E0D8] flex flex-wrap items-center justify-between gap-3 text-xs text-[#5C5750]">
               <span>모바일 문자로 바로 문의하려면</span>
               <a
-                href={`sms:${CLINIC_INFO.smsPhoneDigits}?body=${encodeURIComponent(
-                  `[${CLINIC_INFO.name} 빠른 상담] 상담 문의드립니다.`
-                )}`}
+                href={buildSmsUri(`[${CLINIC_INFO.name} 빠른 상담] 상담 문의드립니다.`)}
                 className="font-mono tabular-nums font-semibold text-[#7C634B] hover:underline"
               >
                 {CLINIC_INFO.smsPhone} 문자 연결 →

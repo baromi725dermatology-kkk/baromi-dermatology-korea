@@ -2,8 +2,10 @@ import {useEffect, useState} from 'react';
 import {CheckCircle2, ExternalLink, Send, X} from 'lucide-react';
 import {
   buildGoogleFormUrl,
+  buildSmsUri,
   CLINIC_INFO,
   CONSULTATION_TOPIC_OPTIONS,
+  normalizeConsultationTopic,
 } from '../data/clinicData';
 
 interface ReservationModalProps {
@@ -20,18 +22,22 @@ export function ReservationModal({
   const [nickname, setNickname] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState(presetTreatment || '');
+  const [topic, setTopic] = useState(normalizeConsultationTopic(presetTreatment));
   const [errorMsg, setErrorMsg] = useState('');
   const [launchedUrl, setLaunchedUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    setTopic(presetTreatment || '');
+    setTopic(normalizeConsultationTopic(presetTreatment));
   }, [presetTreatment]);
 
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        setLaunchedUrl(null);
+        setErrorMsg('');
+        onClose();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -46,21 +52,35 @@ export function ReservationModal({
     topic,
   });
 
-  const handleLaunchClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const validateContactInputs = () => {
     setErrorMsg('');
     const cleanNick = nickname.trim();
     const digits = phone.replace(/\D/g, '');
     if (cleanNick.length < 1) {
-      e.preventDefault();
       setErrorMsg('이름 또는 닉네임을 입력해 주세요.');
-      return;
+      return false;
     }
-    if (digits.length < 9 || digits.length > 11) {
+    if (digits.length < 8 || digits.length > 15) {
+      setErrorMsg('연락 가능한 휴대폰 번호(국가번호 포함 숫자 8~15자리)를 입력해 주세요.');
+      return false;
+    }
+    return true;
+  };
+
+  const handleLaunchClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!validateContactInputs()) {
       e.preventDefault();
-      setErrorMsg('연락 가능한 휴대폰 번호(숫자 9~11자리)를 입력해 주세요.');
       return;
     }
-    setLaunchedUrl(liveGoogleFormUrl);
+    window.setTimeout(() => {
+      setLaunchedUrl(liveGoogleFormUrl);
+    }, 80);
+  };
+
+  const handleDirectSmsClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!validateContactInputs()) {
+      e.preventDefault();
+    }
   };
 
   const resetAndClose = () => {
@@ -69,12 +89,12 @@ export function ReservationModal({
     onClose();
   };
 
-  const smsHref = `sms:${CLINIC_INFO.smsPhoneDigits}?body=${encodeURIComponent(
+  const smsHref = buildSmsUri(
     `[${CLINIC_INFO.name} 빠른 상담]\n닉네임: ${nickname.trim()}\n연락처: ${phone.trim()}\n상담내용: ${topic || '선택 안함 (일반 상담)'}`
-  )}`;
+  );
 
   const hasPresetInOptions = CONSULTATION_TOPIC_OPTIONS.some(
-    (opt) => opt.value === presetTreatment
+    (opt) => opt.value === topic
   );
 
   return (
@@ -99,7 +119,7 @@ export function ReservationModal({
           <button
             type="button"
             onClick={resetAndClose}
-            aria-label="예약 창 닫기"
+            aria-label="상담 창 닫기"
             className="w-9 h-9 rounded-lg flex items-center justify-center text-[#5C5750] hover:bg-[#F2EFE9] hover:text-[#1C1B19] cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -234,8 +254,8 @@ export function ReservationModal({
                   className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#7C634B]"
                 >
                   <option value="">선택 안함 (일반 상담으로 바로 발송)</option>
-                  {presetTreatment && !hasPresetInOptions && (
-                    <option value={presetTreatment}>{presetTreatment}</option>
+                  {topic && !hasPresetInOptions && (
+                    <option value={topic}>{topic}</option>
                   )}
                   {CONSULTATION_TOPIC_OPTIONS.map((item) => (
                     <option key={item.value} value={item.value}>
@@ -262,16 +282,27 @@ export function ReservationModal({
                 />
               </div>
 
-              <a
-                href={liveGoogleFormUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={handleLaunchClick}
-                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 text-sm font-medium text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] rounded-lg transition-colors min-h-[44px]"
-              >
-                <span>구글폼 열고 상담 내용 발송하기</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
+              <div className="space-y-2.5">
+                <a
+                  href={liveGoogleFormUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={handleLaunchClick}
+                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 text-sm font-medium text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] rounded-lg transition-colors min-h-[44px]"
+                >
+                  <span>구글폼 열고 상담 내용 발송하기</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+
+                <a
+                  href={smsHref}
+                  onClick={handleDirectSmsClick}
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold text-[#7C634B] bg-[#FAF9F6] border border-[#E5E0D8] hover:bg-[#F2EFE9] rounded-lg transition-colors"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{CLINIC_INFO.smsPhone} 휴대폰 문자로 바로 상담하기</span>
+                </a>
+              </div>
 
               <p className="text-[11px] text-[#5C5750] leading-relaxed">
                 입력하신 닉네임·전화번호·상담내용이 채워진 구글폼 새 창이 열리며, 구글폼에서 [제출] 버튼을 누르면 접수가 완료됩니다.

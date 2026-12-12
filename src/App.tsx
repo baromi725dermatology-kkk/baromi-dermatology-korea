@@ -14,10 +14,21 @@ import {VideoAnalysisSection} from './components/VideoAnalysisSection';
 export default function App() {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [presetTreatment, setPresetTreatment] = useState<string | undefined>(undefined);
+  const [consultTab, setConsultTab] = useState<'gform' | 'sms'>('gform');
 
   const handleOpenBooking = (treatment?: string) => {
     setPresetTreatment(treatment);
     setBookingOpen(true);
+  };
+
+  const handleOpenSmsConsult = () => {
+    setConsultTab('sms');
+    window.setTimeout(() => {
+      const target =
+        document.getElementById('sms-consultation') ||
+        document.getElementById('consult-window');
+      target?.scrollIntoView({behavior: 'smooth', block: 'center'});
+    }, 60);
   };
 
   return (
@@ -26,7 +37,11 @@ export default function App() {
 
       <main className="flex-1">
         <HeroSection onOpenBooking={handleOpenBooking} />
-        <VideoAnalysisSection onOpenBooking={handleOpenBooking} />
+        <VideoAnalysisSection
+          onOpenBooking={handleOpenBooking}
+          consultTab={consultTab}
+          onChangeConsultTab={setConsultTab}
+        />
         <TreatmentSection onOpenBooking={handleOpenBooking} />
         <SkinMatcherSection onOpenBooking={handleOpenBooking} />
         <EquipmentSection />
@@ -36,7 +51,10 @@ export default function App() {
 
       <Footer />
 
-      <FloatingSidebar onOpenBooking={handleOpenBooking} />
+      <FloatingSidebar
+        onOpenBooking={handleOpenBooking}
+        onOpenSmsConsult={handleOpenSmsConsult}
+      />
 
       <ReservationModal
         isOpen={bookingOpen}

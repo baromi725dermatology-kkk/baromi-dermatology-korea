@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {CheckCircle2, ExternalLink, Send} from 'lucide-react';
 import {
   buildGoogleFormUrl,
+  buildSmsUri,
   CLINIC_INFO,
   CONSULTATION_TOPIC_OPTIONS,
 } from '../data/clinicData';
@@ -29,8 +30,8 @@ export function GoogleFormConsultCard({
       setError('이름 또는 닉네임을 입력해 주세요.');
       return false;
     }
-    if (digits.length < 9 || digits.length > 11) {
-      setError('연락 가능한 휴대폰 번호(숫자 9~11자리)를 입력해 주세요.');
+    if (digits.length < 8 || digits.length > 15) {
+      setError('연락 가능한 휴대폰 번호(국가번호 포함 숫자 8~15자리)를 입력해 주세요.');
       return false;
     }
     setError('');
@@ -49,13 +50,15 @@ export function GoogleFormConsultCard({
       e.preventDefault();
       return;
     }
-    setLaunchedUrl(liveGoogleFormUrl);
+    window.setTimeout(() => {
+      setLaunchedUrl(liveGoogleFormUrl);
+    }, 80);
   };
 
   if (launchedUrl) {
-    const smsFallbackHref = `sms:${CLINIC_INFO.smsPhoneDigits}?body=${encodeURIComponent(
+    const smsFallbackHref = buildSmsUri(
       `[${CLINIC_INFO.name} 상담요청]\n닉네임: ${nickname.trim()}\n연락처: ${phone.trim()}\n상담내용: ${selectedTopic || '선택 안함 (일반 상담)'}`
-    )}`;
+    );
 
     return (
       <div className="space-y-4 py-2">

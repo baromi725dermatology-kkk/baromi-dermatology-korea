@@ -15,9 +15,13 @@ import {CLINIC_INFO} from '../data/clinicData';
 
 interface FloatingSidebarProps {
   onOpenBooking: (presetTreatment?: string) => void;
+  onOpenSmsConsult: () => void;
 }
 
-export function FloatingSidebar({onOpenBooking}: FloatingSidebarProps) {
+export function FloatingSidebar({
+  onOpenBooking,
+  onOpenSmsConsult,
+}: FloatingSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [showHoursPopover, setShowHoursPopover] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
@@ -110,7 +114,7 @@ export function FloatingSidebar({onOpenBooking}: FloatingSidebarProps) {
           <div className="flex flex-col divide-y divide-[#E5E0D8]">
             <button
               type="button"
-              onClick={() => scrollToSection('sms-consultation')}
+              onClick={onOpenSmsConsult}
               title={`휴대폰 문자상담 (${CLINIC_INFO.smsPhone})`}
               className="group flex items-center gap-3 px-3.5 py-3 text-left hover:bg-[#F2EFE9] transition-colors cursor-pointer"
             >
@@ -130,13 +134,13 @@ export function FloatingSidebar({onOpenBooking}: FloatingSidebarProps) {
             <button
               type="button"
               onClick={() => onOpenBooking()}
-              title="빠른 진료예약"
+              title="빠른상담"
               className="group flex items-center gap-3 px-3.5 py-3 text-left hover:bg-[#F2EFE9] transition-colors cursor-pointer"
             >
               <CalendarCheck className="w-4 h-4 text-[#1C1B19] shrink-0" />
               {!collapsed && (
                 <span className="text-xs font-medium text-[#1C1B19] whitespace-nowrap">
-                  빠른예약
+                  빠른상담
                 </span>
               )}
             </button>
@@ -224,7 +228,10 @@ export function FloatingSidebar({onOpenBooking}: FloatingSidebarProps) {
           <div className="bg-[#FFFFFF] border border-[#E5E0D8] rounded-xl shadow-xl p-2 flex flex-col gap-1 min-w-[205px]">
             <button
               type="button"
-              onClick={() => scrollToSection('sms-consultation')}
+              onClick={() => {
+                setMobileExpanded(false);
+                onOpenSmsConsult();
+              }}
               className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold text-[#7C634B] hover:bg-[#F2EFE9] rounded-lg cursor-pointer"
             >
               <MessageSquare className="w-4 h-4 text-[#7C634B]" />
@@ -239,7 +246,7 @@ export function FloatingSidebar({onOpenBooking}: FloatingSidebarProps) {
               className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold text-[#1C1B19] hover:bg-[#F2EFE9] rounded-lg cursor-pointer"
             >
               <CalendarCheck className="w-4 h-4 text-[#1C1B19]" />
-              <span>빠른 진료예약</span>
+              <span>빠른상담</span>
             </button>
             <a
               href={`tel:${CLINIC_INFO.phone}`}

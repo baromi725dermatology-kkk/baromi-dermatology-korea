@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Check, Copy, MessageSquare, Send} from 'lucide-react';
-import {CLINIC_INFO} from '../data/clinicData';
+import {buildSmsUri, CLINIC_INFO} from '../data/clinicData';
 
 interface SmsQuickComposerProps {
   defaultTopic?: string;
@@ -12,6 +12,7 @@ const QUICK_TOPICS = [
   '힐로웨이브 (진피 수분 · 탄력 리모델링)',
   '래디어스 전문 (콜라겐 · 윤곽 지지)',
   '울쎄라 리프팅 (SMAS 근막 타이트닝)',
+  '선택 안함 (일반 상담)',
 ];
 
 export function SmsQuickComposer({
@@ -33,7 +34,7 @@ export function SmsQuickComposer({
     `닉네임: ${cleanNick}`,
     `연락처: ${cleanPhone}`,
     `관심분야: ${topic}`,
-    extraNote.trim() ? `메모: ${extraNote.trim()}` : '원장님 영상 분석 보고 1:1 상담 문의드립니다.',
+    extraNote.trim() ? `메모: ${extraNote.trim()}` : '1:1 맞춤 상담 문의드립니다.',
   ].join('\n');
 
   const isValidInput = () => {
@@ -43,8 +44,8 @@ export function SmsQuickComposer({
       setError('닉네임(또는 성함)을 입력해 주세요.');
       return false;
     }
-    if (digits.length < 9 || digits.length > 11) {
-      setError('회신받으실 휴대폰 번호(숫자 10~11자리)를 입력해 주세요.');
+    if (digits.length < 8 || digits.length > 15) {
+      setError('회신받으실 휴대폰 번호(숫자 8~15자리)를 입력해 주세요.');
       return false;
     }
     setError('');
@@ -71,7 +72,7 @@ export function SmsQuickComposer({
     }
   };
 
-  const smsHref = `sms:${CLINIC_INFO.smsPhoneDigits}?body=${encodeURIComponent(smsBody)}`;
+  const smsHref = buildSmsUri(smsBody);
 
   return (
     <div id="sms-consultation" className="space-y-4">

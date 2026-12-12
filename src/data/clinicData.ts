@@ -487,4 +487,36 @@ export function buildGoogleFormUrl(params: {
   return url.toString();
 }
 
+export function buildSmsUri(message: string): string {
+  const encoded = encodeURIComponent(message);
+  const isIOS =
+    typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const separator = isIOS ? '&' : '?';
+  return `sms:${CLINIC_INFO.smsPhoneDigits}${separator}body=${encoded}`;
+}
+
+export function normalizeConsultationTopic(preset?: string): string {
+  if (!preset) return '';
+  const trimmed = preset.trim();
+  const exact = CONSULTATION_TOPIC_OPTIONS.find((opt) => opt.value === trimmed);
+  if (exact) return exact.value;
+  const keywordMatch = CONSULTATION_TOPIC_OPTIONS.find(
+    (opt) => trimmed.includes(opt.value) || opt.value.includes(trimmed)
+  );
+  if (keywordMatch) return keywordMatch.value;
+  if (trimmed.includes('클라리티') || trimmed.includes('LDM')) {
+    return '클라리티 레이저 · LDM 물방울 리프팅';
+  }
+  if (trimmed.includes('맨홀') || trimmed.includes('모공') || trimmed.includes('흉터')) {
+    return '맨홀주사 · 모공·흉터 재생 치료';
+  }
+  if (trimmed.includes('텐써마') || trimmed.includes('텐테라')) {
+    return '텐써마 · 텐테라 듀얼 리프팅';
+  }
+  if (trimmed.includes('줄기세포') || trimmed.includes('엑소부스터')) {
+    return '제대혈 줄기세포 · 엑소부스터';
+  }
+  return trimmed;
+}
+
 

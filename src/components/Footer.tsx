@@ -27,6 +27,9 @@ export function Footer() {
           <div className="md:col-span-3 space-y-2 text-xs sm:text-sm text-[#FAF9F6]/80">
             <p className="font-semibold text-[#FAF9F6] mb-2">바로가기</p>
             <div className="flex flex-col space-y-1.5">
+              <a href="#video-analysis" className="hover:text-[#E5D5C3] transition-colors">
+                영상분석
+              </a>
               <a href="#treatments" className="hover:text-[#E5D5C3] transition-colors">
                 시술안내
               </a>
