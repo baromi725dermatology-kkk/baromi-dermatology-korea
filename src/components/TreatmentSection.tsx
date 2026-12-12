@@ -122,7 +122,7 @@ export function TreatmentSection({onOpenBooking}: TreatmentSectionProps) {
                   <button
                     type="button"
                     onClick={() => onOpenBooking(treatment.name)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-[#1C1B19] bg-[#F2EFE9] hover:bg-[#1C1B19] hover:text-[#FAF9F6] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[38px]"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-[#0E7490] bg-[#E8F4FC] border border-[#BDE0F5] hover:bg-[#0E7490] hover:text-[#FFFFFF] hover:border-[#0E7490] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[38px]"
                   >
                     <span>이 시술 상담 예약</span>
                     <ArrowUpRight className="w-4 h-4" />

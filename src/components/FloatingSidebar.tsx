@@ -89,9 +89,9 @@ export function FloatingSidebar({
 
         <div className="bg-[#FFFFFF]/10 backdrop-blur-[2px] border border-[#1C1B19]/15 rounded-2xl shadow-lg overflow-hidden transition-transform duration-200">
           {/* Header / Collapse Control */}
-          <div className="flex items-center justify-between px-3 py-2.5 bg-[#1C1B19]/75 text-[#FAF9F6]">
+          <div className="flex items-center justify-between px-3 py-2.5 bg-[#DFF0FB]/90 text-[#0F2942] border-b border-[#BDE0F5]">
             {!collapsed && (
-              <span className="text-[11px] font-medium tracking-wide whitespace-nowrap pr-2">
+              <span className="text-[11px] font-semibold tracking-wide whitespace-nowrap pr-2">
                 QUICK MENU
               </span>
             )}
@@ -102,10 +102,10 @@ export function FloatingSidebar({
                 setShowHoursPopover(false);
               }}
               aria-label={collapsed ? '플로팅 사이드바 펼치기' : '플로팅 사이드바 접기'}
-              className="p-1 rounded hover:bg-white/15 transition-colors cursor-pointer mx-auto"
+              className="p-1 rounded hover:bg-[#0891B2]/15 transition-colors cursor-pointer mx-auto"
             >
               <ChevronRight
-                className={`w-4 h-4 transition-transform duration-200 ${collapsed ? 'rotate-180' : ''}`}
+                className={`w-4 h-4 text-[#0E7490] transition-transform duration-200 ${collapsed ? 'rotate-180' : ''}`}
               />
             </button>
           </div>
@@ -118,13 +118,13 @@ export function FloatingSidebar({
               title={`휴대폰 문자상담 (${CLINIC_INFO.smsPhone})`}
               className="group flex items-center gap-3 px-3.5 py-3 text-left hover:bg-[#FFFFFF]/25 transition-colors cursor-pointer"
             >
-              <MessageSquare className="w-4 h-4 text-[#7C634B] shrink-0" />
+              <MessageSquare className="w-4 h-4 text-[#0891B2] shrink-0" />
               {!collapsed && (
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#1C1B19] whitespace-nowrap">
+                  <div className="text-xs font-semibold text-[#0E7490] whitespace-nowrap">
                     문자상담
                   </div>
-                  <div className="text-[11px] font-mono tabular-nums text-[#7C634B]">
+                  <div className="text-[11px] font-mono tabular-nums text-[#0891B2]">
                     {CLINIC_INFO.smsPhone}
                   </div>
                 </div>
@@ -137,9 +137,9 @@ export function FloatingSidebar({
               title="상담신청 제출"
               className="group flex items-center gap-3 px-3.5 py-3 text-left hover:bg-[#FFFFFF]/25 transition-colors cursor-pointer"
             >
-              <CalendarCheck className="w-4 h-4 text-[#1C1B19] shrink-0" />
+              <CalendarCheck className="w-4 h-4 text-[#C21875] shrink-0" />
               {!collapsed && (
-                <span className="text-xs font-medium text-[#1C1B19] whitespace-nowrap">
+                <span className="text-xs font-semibold text-[#C21875] whitespace-nowrap">
                   상담신청 제출
                 </span>
               )}
@@ -281,7 +281,7 @@ export function FloatingSidebar({
             onClick={() => setMobileExpanded((prev) => !prev)}
             aria-label={mobileExpanded ? '상담 메뉴 닫기' : '상담신청 제출 메뉴 열기'}
             aria-expanded={mobileExpanded}
-            className="h-11 px-4 rounded-full bg-[#1C1B19] text-[#FAF9F6] shadow-lg flex items-center gap-2 text-sm font-medium hover:bg-[#7C634B] transition-colors cursor-pointer whitespace-nowrap"
+            className="h-11 px-4 rounded-full bg-[#C21875] text-[#FFFFFF] shadow-lg flex items-center gap-2 text-sm font-semibold hover:bg-[#9E135F] transition-colors cursor-pointer whitespace-nowrap"
           >
             {mobileExpanded ? (
               <>

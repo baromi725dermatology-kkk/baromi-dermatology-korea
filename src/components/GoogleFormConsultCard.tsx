@@ -66,10 +66,10 @@ export function GoogleFormConsultCard({
           <CheckCircle2 className="w-5 h-5 text-[#7C634B] shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-semibold text-[#1C1B19]">
-              구글폼 창이 입력 데이터와 함께 열렸습니다
+              상담신청 창이 입력 데이터와 함께 열렸습니다
             </p>
             <p className="mt-1 text-xs text-[#5C5750] leading-relaxed">
-              열린 구글폼 화면에서 입력된 내용을 확인하신 뒤 마지막{' '}
+              열린 상담신청 화면에서 입력된 내용을 확인하신 뒤 마지막{' '}
               <strong className="text-[#1C1B19]">[제출]</strong> 버튼을 눌러주시면 접수가 완료됩니다.
             </p>
           </div>
@@ -104,16 +104,16 @@ export function GoogleFormConsultCard({
           href={launchedUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] rounded-lg transition-colors min-h-[44px]"
+          className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-[#FFFFFF] bg-[#C21875] hover:bg-[#9E135F] rounded-lg transition-colors min-h-[44px]"
         >
-          <span>구글폼 다시 열기</span>
+          <span>상담신청하기 다시 열기</span>
           <ExternalLink className="w-4 h-4" />
         </a>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <a
             href={smsFallbackHref}
-            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-[#FAF9F6] bg-[#7C634B] hover:bg-[#5F4A37] rounded-lg transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-[#FFFFFF] bg-[#0E7490] hover:bg-[#0891B2] rounded-lg transition-colors"
           >
             <Send className="w-3.5 h-3.5" />
             <span>{CLINIC_INFO.smsPhone} 문자 발송</span>
@@ -133,12 +133,12 @@ export function GoogleFormConsultCard({
   return (
     <div className="space-y-4">
       <div className="pb-3 border-b border-[#E5E0D8]">
-        <p className="text-xs font-medium text-[#7C634B]">구글폼 1:1 상담 바로 연결</p>
+        <p className="text-xs font-semibold text-[#0E7490]">1:1 상담신청하기</p>
         <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#1C1B19]">
           간편 상담 접수하기
         </h3>
         <p className="mt-1 text-xs text-[#5C5750]">
-          이름(닉네임)과 휴대폰 번호만 입력하면 상담내용을 선택하지 않아도 구글폼으로 바로 연결됩니다.
+          이름(닉네임)과 휴대폰 번호만 입력하면 상담내용을 선택하지 않아도 상담신청하기로 바로 연결됩니다.
         </p>
       </div>
 
@@ -241,14 +241,14 @@ export function GoogleFormConsultCard({
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleDirectLaunchClick}
-        className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] rounded-lg transition-colors min-h-[44px]"
+        className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-[#FFFFFF] bg-[#C21875] hover:bg-[#9E135F] rounded-lg transition-colors min-h-[44px]"
       >
-        <span>구글폼 열고 상담 내용 발송하기</span>
+        <span>상담신청하기</span>
         <ExternalLink className="w-4 h-4" />
       </a>
 
       <p className="text-[11px] leading-relaxed text-[#5C5750]">
-        버튼을 누르면 입력하신 정보가 자동으로 채워진 구글폼 새 창이 열리며, 열린 구글폼에서 [제출] 버튼을 누르면 바로 접수됩니다.
+        버튼을 누르면 입력하신 정보가 자동으로 채워진 상담신청 새 창이 열리며, 열린 화면에서 [제출] 버튼을 누르면 바로 접수됩니다.
       </p>
     </div>
   );

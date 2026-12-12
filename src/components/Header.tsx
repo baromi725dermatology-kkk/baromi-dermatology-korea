@@ -37,7 +37,7 @@ export function Header({onOpenBooking}: HeaderProps) {
               <a
                 key={link.href}
                 href={link.href}
-                className="hover:text-[#1C1B19] transition-colors whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:border-[#7C634B] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7C634B]"
+                className="hover:text-[#1C1B19] transition-colors whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:border-[#0891B2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0891B2]"
               >
                 {link.label}
               </a>
@@ -49,7 +49,7 @@ export function Header({onOpenBooking}: HeaderProps) {
             <button
               type="button"
               onClick={() => onOpenBooking()}
-              className="px-4 sm:px-5 py-2.5 text-sm font-medium text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C634B]"
+              className="px-4 sm:px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] bg-[#C21875] hover:bg-[#9E135F] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C21875]"
             >
               진료예약
             </button>

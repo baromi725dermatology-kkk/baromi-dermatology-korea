@@ -129,8 +129,8 @@ export function VideoAnalysisSection({
         <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT: Tall 9:16 Shorts Video Player */}
           <div className="lg:col-span-4 lg:sticky lg:top-24">
-            <div className="mx-auto max-w-[380px] lg:max-w-none bg-[#1C1B19] rounded-2xl overflow-hidden border border-[#E5E0D8] shadow-md">
-              <div className="relative aspect-[9/16] bg-black w-full">
+            <div className="mx-auto max-w-[380px] lg:max-w-none bg-[#E8F4FC] rounded-2xl overflow-hidden border border-[#BDE0F5] shadow-md">
+              <div className="relative aspect-[9/16] bg-[#DFF0FB] w-full">
                 <video
                   ref={videoRef}
                   src="/assets/aistudio/baromi_korea_553088a1.mp4"
@@ -142,11 +142,11 @@ export function VideoAnalysisSection({
                   브라우저가 동영상 재생을 지원하지 않습니다.
                 </video>
               </div>
-              <div className="p-4 sm:p-5 bg-[#1C1B19] text-[#FAF9F6] border-t border-white/10">
-                <p className="text-xs text-[#E5D5C3] font-medium">
+              <div className="p-4 sm:p-5 bg-[#E8F4FC] text-[#0F2942] border-t border-[#BDE0F5]">
+                <p className="text-xs text-[#0E7490] font-semibold">
                   VAROMI SHORTS · 유재욱 대표원장 직접 해설
                 </p>
-                <p className="mt-1 text-sm sm:text-base font-semibold">
+                <p className="mt-1 text-sm sm:text-base font-semibold text-[#0F2942]">
                   과교정 없는 자연스러운 안면 비율 분석 (01:36)
                 </p>
               </div>
@@ -251,7 +251,7 @@ export function VideoAnalysisSection({
                 <button
                   type="button"
                   onClick={() => onOpenBooking(activeChapter.relatedTreatment)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-[#1C1B19] bg-[#F2EFE9] hover:bg-[#1C1B19] hover:text-[#FAF9F6] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-[#0E7490] bg-[#E8F4FC] border border-[#BDE0F5] hover:bg-[#0E7490] hover:text-[#FFFFFF] hover:border-[#0E7490] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>이 시술 예약 연결</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -280,7 +280,7 @@ export function VideoAnalysisSection({
                       : 'text-[#5C5750] hover:text-[#1C1B19]'
                   }`}
                 >
-                  구글폼 간편상담
+                  상담신청하기
                 </button>
                 <button
                   type="button"

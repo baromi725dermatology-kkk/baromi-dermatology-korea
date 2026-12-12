@@ -103,7 +103,7 @@ export function HeroSection({onOpenBooking}: HeroSectionProps) {
               <button
                 type="button"
                 onClick={() => onOpenBooking()}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm sm:text-[15px] font-medium text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[44px]"
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm sm:text-[15px] font-semibold text-[#FFFFFF] bg-[#C21875] hover:bg-[#9E135F] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[44px]"
               >
                 <span>1:1 맞춤 진료예약</span>
                 <ArrowRight className="w-4 h-4" />
@@ -111,7 +111,7 @@ export function HeroSection({onOpenBooking}: HeroSectionProps) {
 
               <a
                 href="#matcher"
-                className="inline-flex items-center px-5 py-3.5 text-sm sm:text-[15px] font-medium text-[#1C1B19] border border-[#E5E0D8] bg-[#FFFFFF] hover:bg-[#F2EFE9] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+                className="inline-flex items-center px-5 py-3.5 text-sm sm:text-[15px] font-semibold text-[#0E7490] border border-[#0891B2]/40 bg-[#E8F4FC] hover:bg-[#0E7490] hover:text-[#FFFFFF] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
               >
                 피부 고민별 프로토콜 찾기
               </a>
@@ -240,8 +240,8 @@ export function HeroSection({onOpenBooking}: HeroSectionProps) {
                                 10시
                               </span>
                               {/* Starts higher right at 10:00 */}
-                              <span className="absolute inset-x-0 top-[16%] h-[38%] rounded-sm bg-[#1C1B19]" />
-                              <span className="absolute top-[58%] left-1/2 -translate-x-1/2 text-[9px] font-mono tabular-nums font-semibold text-[#1C1B19] leading-none whitespace-nowrap">
+                              <span className="absolute inset-x-0 top-[16%] h-[38%] rounded-sm bg-[#0891B2]" />
+                              <span className="absolute top-[58%] left-1/2 -translate-x-1/2 text-[9px] font-mono tabular-nums font-semibold text-[#0E7490] leading-none whitespace-nowrap">
                                 15시
                               </span>
                             </div>
@@ -264,7 +264,7 @@ export function HeroSection({onOpenBooking}: HeroSectionProps) {
                               : col.type === 'night'
                                 ? 'text-[#C21875] font-bold'
                                 : col.type === 'saturday'
-                                  ? 'text-[#1C1B19] font-semibold'
+                                  ? 'text-[#0E7490] font-semibold'
                                   : 'text-[#5C5750]'
                           }
                         >

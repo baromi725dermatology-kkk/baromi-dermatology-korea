@@ -401,7 +401,7 @@ export function ClinicBookingModal({
                   href={confirmedBooking.calendarUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] rounded-lg transition-colors min-h-[44px]"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-[#FFFFFF] bg-[#C21875] hover:bg-[#9E135F] rounded-lg transition-colors min-h-[44px]"
                 >
                   <CalendarPlus className="w-4 h-4" />
                   <span>Google 캘린더에 내 일정 등록하기</span>
@@ -412,7 +412,7 @@ export function ClinicBookingModal({
                     href={buildSmsUri(
                       `[${CLINIC_INFO.name} 진료예약 확인]\n예약번호: ${confirmedBooking.bookingCode}\n일시: ${confirmedBooking.dateLabel} ${confirmedBooking.slotStart}\n성함: ${confirmedBooking.patientName}\n연락처: ${confirmedBooking.phone}\n항목: ${confirmedBooking.topic || '초진 맞춤 진료'}`
                     )}
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#FAF9F6] bg-[#7C634B] hover:bg-[#5F4A37] rounded-lg transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#FFFFFF] bg-[#0E7490] hover:bg-[#0891B2] rounded-lg transition-colors"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{CLINIC_INFO.smsPhone} 문자 알림 보내기</span>
@@ -500,8 +500,8 @@ export function ClinicBookingModal({
                                 : day.isClosed
                                   ? 'bg-[#E8E5DF] border-[#D5CFC6] text-[#7F7970] cursor-not-allowed pointer-events-none select-none'
                                   : isSelected
-                                    ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19] cursor-pointer'
-                                    : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#7C634B] cursor-pointer'
+                                    ? 'bg-[#0E7490] text-[#FFFFFF] border-[#0E7490] cursor-pointer'
+                                    : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#0891B2] cursor-pointer'
                           }`}
                         >
                           <div className="text-xs sm:text-sm font-mono tabular-nums font-semibold">
@@ -515,7 +515,7 @@ export function ClinicBookingModal({
                                   ? 'font-semibold text-[#7F7970]'
                                   : day.isNightClinic && !day.isPast
                                     ? isSelected
-                                      ? 'text-[#F5B8D8]'
+                                      ? 'text-[#FCE7F3] font-semibold'
                                       : 'text-[#C21875] font-semibold'
                                     : ''
                             }`}
@@ -573,8 +573,8 @@ export function ClinicBookingModal({
                             isFull
                               ? 'bg-[#FDF7FA] border-[#C21875]/35 text-[#8A7D75] cursor-not-allowed pointer-events-none select-none'
                               : isSelected
-                                ? 'bg-[#7C634B] text-[#FAF9F6] border-[#7C634B] cursor-pointer'
-                                : 'bg-[#FFFFFF] text-[#1C1B19] border-[#E5E0D8] hover:border-[#7C634B] cursor-pointer'
+                                ? 'bg-[#0891B2] text-[#FFFFFF] border-[#0891B2] cursor-pointer'
+                                : 'bg-[#FFFFFF] text-[#1C1B19] border-[#E5E0D8] hover:border-[#0891B2] cursor-pointer'
                           }`}
                         >
                           <div
@@ -688,7 +688,7 @@ export function ClinicBookingModal({
                     disabled={!activeSelectedSlot}
                     className={`w-full py-3.5 px-6 text-sm font-semibold rounded-lg transition-colors min-h-[44px] ${
                       activeSelectedSlot
-                        ? 'text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] cursor-pointer'
+                        ? 'text-[#FFFFFF] bg-[#C21875] hover:bg-[#9E135F] cursor-pointer'
                         : 'text-[#8A7D75] bg-[#F2EFE9] border border-[#E5E0D8] cursor-not-allowed'
                     }`}
                   >
@@ -703,7 +703,7 @@ export function ClinicBookingModal({
                       onClick={onSwitchToConsultForm}
                       className="w-full py-2 text-xs text-[#5C5750] hover:text-[#1C1B19] underline cursor-pointer"
                     >
-                      날짜 미정으로 간단히 시술 문의만 남기려면 → 상담신청 제출(구글폼) 열기
+                      날짜 미정으로 간단히 시술 문의만 남기려면 → 상담신청하기 열기
                     </button>
                   )}
                 </div>
@@ -764,8 +764,8 @@ export function ClinicBookingModal({
                         onClick={() => handleCapacityChange(preset)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19]'
-                            : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#7C634B]'
+                            ? 'bg-[#0E7490] text-[#FFFFFF] border-[#0E7490]'
+                            : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#0891B2]'
                         }`}
                       >
                         시간당 {preset}명
@@ -832,8 +832,8 @@ export function ClinicBookingModal({
                     onClick={() => handleToggleScheduleOption('openWednesday')}
                     className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
                       scheduleOptions.openWednesday
-                        ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19]'
-                        : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#7C634B]'
+                        ? 'bg-[#0E7490] text-[#FFFFFF] border-[#0E7490]'
+                        : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#0891B2]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-xs font-semibold">
@@ -842,7 +842,7 @@ export function ClinicBookingModal({
                     </div>
                     <p
                       className={`mt-1 text-[11px] ${
-                        scheduleOptions.openWednesday ? 'text-[#FAF9F6]/80' : 'text-[#5C5750]'
+                        scheduleOptions.openWednesday ? 'text-[#E0F2FE]' : 'text-[#5C5750]'
                       }`}
                     >
                       {scheduleOptions.openWednesday
@@ -856,8 +856,8 @@ export function ClinicBookingModal({
                     onClick={() => handleToggleScheduleOption('openSunday')}
                     className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
                       scheduleOptions.openSunday
-                        ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19]'
-                        : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#7C634B]'
+                        ? 'bg-[#0E7490] text-[#FFFFFF] border-[#0E7490]'
+                        : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#0891B2]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-xs font-semibold">
@@ -866,7 +866,7 @@ export function ClinicBookingModal({
                     </div>
                     <p
                       className={`mt-1 text-[11px] ${
-                        scheduleOptions.openSunday ? 'text-[#FAF9F6]/80' : 'text-[#5C5750]'
+                        scheduleOptions.openSunday ? 'text-[#E0F2FE]' : 'text-[#5C5750]'
                       }`}
                     >
                       {scheduleOptions.openSunday

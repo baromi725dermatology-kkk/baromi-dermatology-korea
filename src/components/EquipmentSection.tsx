@@ -131,48 +131,48 @@ export function EquipmentSection() {
                   <div
                     className={`py-2.5 px-2 rounded-lg border transition-colors ${
                       layerState.epidermis
-                        ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19] font-semibold'
+                        ? 'bg-[#0891B2] text-[#FFFFFF] border-[#0891B2] font-semibold'
                         : 'bg-[#FAF9F6] text-[#5C5750] border-[#E5E0D8]'
                     }`}
                   >
                     <div>표피층</div>
-                    <div className="text-[10px] opacity-75 font-mono tabular-nums mt-0.5">
+                    <div className="text-[10px] opacity-80 font-mono tabular-nums mt-0.5">
                       ~0.5mm
                     </div>
                   </div>
                   <div
                     className={`py-2.5 px-2 rounded-lg border transition-colors ${
                       layerState.dermis
-                        ? 'bg-[#7C634B] text-[#FAF9F6] border-[#7C634B] font-semibold'
+                        ? 'bg-[#C21875] text-[#FFFFFF] border-[#C21875] font-semibold'
                         : 'bg-[#FAF9F6] text-[#5C5750] border-[#E5E0D8]'
                     }`}
                   >
                     <div>진피층</div>
-                    <div className="text-[10px] opacity-75 font-mono tabular-nums mt-0.5">
+                    <div className="text-[10px] opacity-80 font-mono tabular-nums mt-0.5">
                       1.5-3.0mm
                     </div>
                   </div>
                   <div
                     className={`py-2.5 px-2 rounded-lg border transition-colors ${
                       layerState.fat
-                        ? 'bg-[#7C634B] text-[#FAF9F6] border-[#7C634B] font-semibold'
+                        ? 'bg-[#0E7490] text-[#FFFFFF] border-[#0E7490] font-semibold'
                         : 'bg-[#FAF9F6] text-[#5C5750] border-[#E5E0D8]'
                     }`}
                   >
                     <div>피하지방</div>
-                    <div className="text-[10px] opacity-75 font-mono tabular-nums mt-0.5">
+                    <div className="text-[10px] opacity-80 font-mono tabular-nums mt-0.5">
                       3.0-3.5mm
                     </div>
                   </div>
                   <div
                     className={`py-2.5 px-2 rounded-lg border transition-colors ${
                       layerState.smas
-                        ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19] font-semibold'
+                        ? 'bg-[#C21875] text-[#FFFFFF] border-[#C21875] font-semibold'
                         : 'bg-[#FAF9F6] text-[#5C5750] border-[#E5E0D8]'
                     }`}
                   >
                     <div>SMAS 근막</div>
-                    <div className="text-[10px] opacity-75 font-mono tabular-nums mt-0.5">
+                    <div className="text-[10px] opacity-80 font-mono tabular-nums mt-0.5">
                       4.5mm
                     </div>
                   </div>

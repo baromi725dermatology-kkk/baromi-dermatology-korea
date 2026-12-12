@@ -104,8 +104,8 @@ export function SmsQuickComposer({
                 onClick={() => setTopic(item)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19]'
-                    : 'bg-[#FAF9F6] text-[#5C5750] border-[#E5E0D8] hover:text-[#1C1B19]'
+                    ? 'bg-[#0E7490] text-[#FFFFFF] border-[#0E7490]'
+                    : 'bg-[#FAF9F6] text-[#5C5750] border-[#E5E0D8] hover:text-[#0E7490] hover:border-[#0891B2]/50'
                 }`}
               >
                 {item}
@@ -186,16 +186,16 @@ export function SmsQuickComposer({
       )}
 
       {/* Phone SMS Window Preview */}
-      <div className="rounded-xl border border-[#E5E0D8] bg-[#F6F4EF] overflow-hidden">
-        <div className="px-3.5 py-2 bg-[#EAE5DC] flex items-center justify-between text-[11px] text-[#5C5750]">
-          <span className="inline-flex items-center gap-1.5 font-medium text-[#1C1B19]">
-            <MessageSquare className="w-3.5 h-3.5 text-[#7C634B]" />
+      <div className="rounded-xl border border-[#BDE0F5] bg-[#F2F9FE] overflow-hidden">
+        <div className="px-3.5 py-2 bg-[#DFF0FB] flex items-center justify-between text-[11px] text-[#2C4A66]">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F2942]">
+            <MessageSquare className="w-3.5 h-3.5 text-[#0891B2]" />
             <span>휴대폰 문자 메시지 미리보기</span>
           </span>
           <span className="font-mono tabular-nums">받는사람 {CLINIC_INFO.smsPhone}</span>
         </div>
         <div className="p-3.5">
-          <div className="ml-auto max-w-[92%] rounded-2xl rounded-tr-xs bg-[#1C1B19] text-[#FAF9F6] px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line font-sans">
+          <div className="ml-auto max-w-[92%] rounded-2xl rounded-tr-xs bg-[#E8F4FC] border border-[#BDE0F5] text-[#0F2942] px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line font-sans font-medium">
             {smsBody}
           </div>
         </div>
@@ -206,7 +206,7 @@ export function SmsQuickComposer({
         <a
           href={smsHref}
           onClick={handleOpenSmsApp}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold text-[#FAF9F6] bg-[#7C634B] hover:bg-[#5F4A37] rounded-lg transition-colors min-h-[44px] whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold text-[#FFFFFF] bg-[#C21875] hover:bg-[#9E135F] rounded-lg transition-colors min-h-[44px] whitespace-nowrap"
         >
           <Send className="w-4 h-4 shrink-0" />
           <span>{CLINIC_INFO.smsPhone} 문자 보내기</span>
@@ -214,7 +214,7 @@ export function SmsQuickComposer({
         <button
           type="button"
           onClick={handleCopyMessage}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium text-[#1C1B19] bg-[#FFFFFF] border border-[#E5E0D8] hover:bg-[#F2EFE9] rounded-lg transition-colors cursor-pointer min-h-[44px] whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold text-[#0E7490] bg-[#E8F4FC] border border-[#BDE0F5] hover:bg-[#0E7490] hover:text-[#FFFFFF] hover:border-[#0E7490] rounded-lg transition-colors cursor-pointer min-h-[44px] whitespace-nowrap"
         >
           {copiedText ? (
             <>
