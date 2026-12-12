@@ -66,8 +66,8 @@ const KEY_FACTS = [
   },
   {
     id: 'hours',
-    label: '화요일 야간진료 운영',
-    value: '10:30 - 21:00',
+    label: '진료시간 안내',
+    value: '화요일 21시까지 야간진료',
     detail: '월·목·금 19시 / 토 15시 / 수·일 휴진',
   },
   {
@@ -87,7 +87,7 @@ export function HeroSection({onOpenBooking}: HeroSectionProps) {
           <div className="lg:col-span-5 flex flex-col justify-between py-2">
             <div>
               <p className="text-xs sm:text-sm font-medium text-[#7C634B] tracking-wide mb-4">
-                서울 강남구 청담동 · {CLINIC_INFO.englishName}
+                서울 강남구 청담동 (7호선 청담역) · 바로미 피부과 의원 {CLINIC_INFO.englishName}
               </p>
 
               <h1 className="font-serif text-[clamp(2.15rem,4vw,3.5rem)] font-semibold leading-[1.2] tracking-tight text-[#1C1B19]">
@@ -156,9 +156,11 @@ export function HeroSection({onOpenBooking}: HeroSectionProps) {
                   aria-label="일월화수목금토 요일별 진료시간 그래프: 일·수 휴진, 월·목·금 10:30~19시, 화 10:30~21시(19시 이후 야간 마젠타), 토 10:00~15시"
                 >
                   {/* Weekday Headers */}
-                  <div className="grid grid-cols-[24px_1fr] gap-1.5 items-center mb-1">
-                    <span className="text-[9px] text-[#8E877E] font-mono text-right">시각</span>
-                    <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold">
+                  <div className="grid grid-cols-[44px_1fr] gap-1.5 items-center mb-1">
+                    <span className="text-[9px] text-[#8E877E] font-mono text-right">
+                      시각
+                    </span>
+                    <div className="grid grid-cols-7 gap-1 items-center text-center text-[11px] font-semibold">
                       {WEEKLY_TIMELINE.map((col) => (
                         <span
                           key={col.day}
@@ -177,57 +179,71 @@ export function HeroSection({onOpenBooking}: HeroSectionProps) {
                   </div>
 
                   {/* Vertical Downward Bars */}
-                  <div className="grid grid-cols-[24px_1fr] gap-1.5 items-stretch">
-                    {/* Time Scale Axis (10:00 top -> 21:00 bottom) */}
-                    <div className="relative h-[82px] text-[9px] font-mono tabular-nums text-[#8E877E] text-right select-none">
-                      <span className="absolute top-0 right-0 leading-none">10</span>
-                      <span className="absolute top-[46%] right-0 leading-none">15</span>
-                      <span className="absolute top-[79%] right-0 leading-none">19</span>
-                      <span className="absolute bottom-0 right-0 leading-none text-[#C21875] font-semibold">
+                  <div className="grid grid-cols-[44px_1fr] gap-1.5 items-stretch">
+                    {/* Time Scale Axis (10:30 start for Mon-Fri -> 21:00 bottom) */}
+                    <div className="relative h-[96px] text-[9px] font-mono tabular-nums text-[#8E877E] text-right select-none">
+                      <span className="absolute top-[20%] right-0 leading-none whitespace-nowrap text-[#7C634B] font-semibold">
+                        10시30분
+                      </span>
+                      <span className="absolute top-[50%] right-0 leading-none">15</span>
+                      <span className="absolute top-[77%] right-0 leading-none">19</span>
+                      <span className="absolute bottom-[3%] right-0 leading-none text-[#C21875] font-semibold">
                         21
                       </span>
                     </div>
 
                     {/* 7 Vertical Column Tracks */}
-                    <div className="relative h-[82px] grid grid-cols-7 gap-1 px-0.5 rounded-lg bg-[#FAF9F6] border border-[#E5E0D8]/80">
+                    <div className="relative h-[96px] grid grid-cols-7 gap-1 px-1 rounded-lg bg-[#FAF9F6] border border-[#E5E0D8]/80">
                       {/* Horizontal reference lines: 10:00, 10:30, 19:00 */}
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-[#1C1B19]/15"
+                        className="pointer-events-none absolute inset-x-0 top-[16%] border-t border-dashed border-[#1C1B19]/15"
                       />
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-[82%] border-t border-dashed border-[#C21875]/35"
+                        className="pointer-events-none absolute inset-x-0 top-[24%] border-t border-dashed border-[#7C634B]/20"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-[81%] border-t border-dashed border-[#C21875]/35"
                       />
 
                       {WEEKLY_TIMELINE.map((col) => (
                         <div key={col.day} className="relative h-full flex justify-center">
                           {col.type === 'closed' && (
-                            <div className="relative w-3.5 sm:w-4 h-full rounded-sm bg-[#DFDCD6] flex flex-col items-center justify-center leading-none">
-                              <span className="text-[9px] font-bold text-[#6E6860]">휴</span>
-                              <span className="text-[9px] font-bold text-[#6E6860] mt-0.5">진</span>
+                            <div className="relative w-3.5 sm:w-4 h-full">
+                              <div className="absolute inset-x-0 top-[16%] h-[80%] rounded-sm bg-[#DFDCD6] flex flex-col items-center justify-center leading-none">
+                                <span className="text-[9px] font-bold text-[#6E6860]">휴</span>
+                                <span className="text-[9px] font-bold text-[#6E6860] mt-0.5">진</span>
+                              </div>
                             </div>
                           )}
 
                           {col.type === 'regular' && (
                             <div className="relative w-3.5 sm:w-4 h-full">
-                              <span className="absolute inset-x-0 top-[10%] h-[72%] rounded-sm bg-[#7C634B]" />
+                              <span className="absolute inset-x-0 top-[24%] h-[57%] rounded-sm bg-[#7C634B]" />
                             </div>
                           )}
 
                           {col.type === 'night' && (
                             <div className="relative w-3.5 sm:w-4 h-full">
                               {/* 10:30 - 19:00 regular segment */}
-                              <span className="absolute inset-x-0 top-[10%] h-[72%] rounded-t-sm bg-[#7C634B]" />
+                              <span className="absolute inset-x-0 top-[24%] h-[57%] rounded-t-sm bg-[#7C634B]" />
                               {/* 19:00 - 21:00 night extension in magenta */}
-                              <span className="absolute inset-x-0 top-[82%] h-[18%] rounded-b-sm bg-[#C21875]" />
+                              <span className="absolute inset-x-0 top-[81%] h-[15%] rounded-b-sm bg-[#C21875]" />
                             </div>
                           )}
 
                           {col.type === 'saturday' && (
                             <div className="relative w-3.5 sm:w-4 h-full">
-                              {/* Starts higher right at 10:00 top-0 */}
-                              <span className="absolute inset-x-0 top-0 h-[48%] rounded-sm bg-[#1C1B19]" />
+                              <span className="absolute top-[2%] left-1/2 -translate-x-1/2 text-[9px] font-mono tabular-nums font-bold text-[#C21875] leading-none whitespace-nowrap">
+                                10시
+                              </span>
+                              {/* Starts higher right at 10:00 */}
+                              <span className="absolute inset-x-0 top-[16%] h-[38%] rounded-sm bg-[#1C1B19]" />
+                              <span className="absolute top-[58%] left-1/2 -translate-x-1/2 text-[9px] font-mono tabular-nums font-semibold text-[#1C1B19] leading-none whitespace-nowrap">
+                                15시
+                              </span>
                             </div>
                           )}
                         </div>
@@ -236,7 +252,7 @@ export function HeroSection({onOpenBooking}: HeroSectionProps) {
                   </div>
 
                   {/* Bottom Hour Footnotes */}
-                  <div className="grid grid-cols-[24px_1fr] gap-1.5 items-center mt-1">
+                  <div className="grid grid-cols-[44px_1fr] gap-1.5 items-center mt-1">
                     <span className="text-[9px] text-[#8E877E] text-right">종료</span>
                     <div className="grid grid-cols-7 gap-1 text-center text-[9px] font-mono tabular-nums leading-tight">
                       {WEEKLY_TIMELINE.map((col) => (
