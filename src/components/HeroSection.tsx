@@ -6,30 +6,48 @@ interface HeroSectionProps {
   onOpenBooking: (presetTreatment?: string) => void;
 }
 
-const HOURS_BARS = [
+const WEEKLY_TIMELINE = [
   {
-    day: '화 야간',
-    barClass: 'left-[4.5%] w-[95.5%] bg-[#C21875]',
-    endLabel: '10:30-21시',
-    isClosed: false,
-  },
-  {
-    day: '월목금',
-    barClass: 'left-[4.5%] w-[77.3%] bg-[#7C634B]',
-    endLabel: '10:30-19시',
-    isClosed: false,
-  },
-  {
-    day: '토요일',
-    barClass: 'left-0 w-[45.5%] bg-[#1C1B19]',
-    endLabel: '10:00-15시',
-    isClosed: false,
-  },
-  {
-    day: '수 · 일',
-    barClass: '',
+    day: '일',
+    type: 'closed' as const,
+    startLabel: '휴진',
     endLabel: '휴진',
-    isClosed: true,
+  },
+  {
+    day: '월',
+    type: 'regular' as const,
+    startLabel: '10:30',
+    endLabel: '19시',
+  },
+  {
+    day: '화',
+    type: 'night' as const,
+    startLabel: '10:30',
+    endLabel: '21시',
+  },
+  {
+    day: '수',
+    type: 'closed' as const,
+    startLabel: '휴진',
+    endLabel: '휴진',
+  },
+  {
+    day: '목',
+    type: 'regular' as const,
+    startLabel: '10:30',
+    endLabel: '19시',
+  },
+  {
+    day: '금',
+    type: 'regular' as const,
+    startLabel: '10:30',
+    endLabel: '19시',
+  },
+  {
+    day: '토',
+    type: 'saturday' as const,
+    startLabel: '10:00',
+    endLabel: '15시',
   },
 ];
 
@@ -134,34 +152,111 @@ export function HeroSection({onOpenBooking}: HeroSectionProps) {
 
               {fact.id === 'hours' ? (
                 <div
-                  className="mt-2.5 space-y-1.5"
-                  aria-label="요일별 진료 가능 시간 그래프: 화요일 야간 10:30~21시, 월·목·금 10:30~19시, 토요일 10:00~15시, 수·일 휴진"
+                  className="mt-2.5"
+                  aria-label="일월화수목금토 요일별 진료시간 그래프: 일·수 휴진, 월·목·금 10:30~19시, 화 10:30~21시(19시 이후 야간 마젠타), 토 10:00~15시"
                 >
-                  {HOURS_BARS.map((row) => (
-                    <div key={row.day} className="grid grid-cols-[44px_1fr_54px] items-center gap-2 text-[11px]">
-                      <span
-                        className={`font-medium whitespace-nowrap ${
-                          row.isClosed ? 'text-[#A39B90]' : 'text-[#1C1B19]'
-                        }`}
-                      >
-                        {row.day}
-                      </span>
-                      <div className="relative h-2 rounded-full bg-[#F2EFE9] overflow-hidden">
-                        {!row.isClosed && (
-                          <span
-                            className={`absolute inset-y-0 rounded-full ${row.barClass}`}
-                          />
-                        )}
-                      </div>
-                      <span
-                        className={`text-right font-mono tabular-nums text-[10px] whitespace-nowrap ${
-                          row.isClosed ? 'text-[#A39B90] font-medium' : 'text-[#5C5750]'
-                        }`}
-                      >
-                        {row.endLabel}
+                  {/* Weekday Headers */}
+                  <div className="grid grid-cols-[24px_1fr] gap-1.5 items-center mb-1">
+                    <span className="text-[9px] text-[#8E877E] font-mono text-right">시각</span>
+                    <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold">
+                      {WEEKLY_TIMELINE.map((col) => (
+                        <span
+                          key={col.day}
+                          className={
+                            col.type === 'closed'
+                              ? 'text-[#8E877E]'
+                              : col.type === 'night'
+                                ? 'text-[#C21875] font-bold'
+                                : 'text-[#1C1B19]'
+                          }
+                        >
+                          {col.day}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Vertical Downward Bars */}
+                  <div className="grid grid-cols-[24px_1fr] gap-1.5 items-stretch">
+                    {/* Time Scale Axis (10:00 top -> 21:00 bottom) */}
+                    <div className="relative h-[82px] text-[9px] font-mono tabular-nums text-[#8E877E] text-right select-none">
+                      <span className="absolute top-0 right-0 leading-none">10</span>
+                      <span className="absolute top-[46%] right-0 leading-none">15</span>
+                      <span className="absolute top-[79%] right-0 leading-none">19</span>
+                      <span className="absolute bottom-0 right-0 leading-none text-[#C21875] font-semibold">
+                        21
                       </span>
                     </div>
-                  ))}
+
+                    {/* 7 Vertical Column Tracks */}
+                    <div className="relative h-[82px] grid grid-cols-7 gap-1 px-0.5 rounded-lg bg-[#FAF9F6] border border-[#E5E0D8]/80">
+                      {/* Horizontal reference lines: 10:00, 10:30, 19:00 */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-[#1C1B19]/15"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-[82%] border-t border-dashed border-[#C21875]/35"
+                      />
+
+                      {WEEKLY_TIMELINE.map((col) => (
+                        <div key={col.day} className="relative h-full flex justify-center">
+                          {col.type === 'closed' && (
+                            <div className="relative w-3.5 sm:w-4 h-full rounded-sm bg-[#DFDCD6] flex flex-col items-center justify-center leading-none">
+                              <span className="text-[9px] font-bold text-[#6E6860]">휴</span>
+                              <span className="text-[9px] font-bold text-[#6E6860] mt-0.5">진</span>
+                            </div>
+                          )}
+
+                          {col.type === 'regular' && (
+                            <div className="relative w-3.5 sm:w-4 h-full">
+                              <span className="absolute inset-x-0 top-[10%] h-[72%] rounded-sm bg-[#7C634B]" />
+                            </div>
+                          )}
+
+                          {col.type === 'night' && (
+                            <div className="relative w-3.5 sm:w-4 h-full">
+                              {/* 10:30 - 19:00 regular segment */}
+                              <span className="absolute inset-x-0 top-[10%] h-[72%] rounded-t-sm bg-[#7C634B]" />
+                              {/* 19:00 - 21:00 night extension in magenta */}
+                              <span className="absolute inset-x-0 top-[82%] h-[18%] rounded-b-sm bg-[#C21875]" />
+                            </div>
+                          )}
+
+                          {col.type === 'saturday' && (
+                            <div className="relative w-3.5 sm:w-4 h-full">
+                              {/* Starts higher right at 10:00 top-0 */}
+                              <span className="absolute inset-x-0 top-0 h-[48%] rounded-sm bg-[#1C1B19]" />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Bottom Hour Footnotes */}
+                  <div className="grid grid-cols-[24px_1fr] gap-1.5 items-center mt-1">
+                    <span className="text-[9px] text-[#8E877E] text-right">종료</span>
+                    <div className="grid grid-cols-7 gap-1 text-center text-[9px] font-mono tabular-nums leading-tight">
+                      {WEEKLY_TIMELINE.map((col) => (
+                        <span
+                          key={col.day}
+                          className={
+                            col.type === 'closed'
+                              ? 'text-[#8E877E]'
+                              : col.type === 'night'
+                                ? 'text-[#C21875] font-bold'
+                                : col.type === 'saturday'
+                                  ? 'text-[#1C1B19] font-semibold'
+                                  : 'text-[#5C5750]'
+                          }
+                        >
+                          {col.endLabel}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <p className="mt-1 text-xs text-[#5C5750] leading-relaxed">{fact.detail}</p>
