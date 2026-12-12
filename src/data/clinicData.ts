@@ -519,4 +519,133 @@ export function normalizeConsultationTopic(preset?: string): string {
   return trimmed;
 }
 
+export const CALENDAR_BOOKING_CONFIG = {
+  clinicEmail: 'baromi725dermatology@gmail.com',
+  defaultHourlyCapacity: 10,
+  capacityPresets: [5, 10, 15, 20],
+};
 
+export interface ClinicDaySchedule {
+  dateKey: string; // YYYY-MM-DD
+  weekdayIndex: number; // 0=Sun ... 6=Sat
+  weekdayLabel: string;
+  monthDayLabel: string;
+  isClosed: boolean;
+  isNightClinic: boolean;
+  hoursLabel: string;
+  slots: string[]; // HH:MM start times (1-hour blocks)
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+export function getUpcomingClinicDays(count = 12): ClinicDaySchedule[] {
+  const days: ClinicDaySchedule[] = [];
+  const weekdayNames = ['일', '월', '화', '수', '목', '금', '토'];
+  const now = new Date();
+
+  for (let offset = 0; offset < count; offset += 1) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    const weekdayIndex = date.getDay();
+    const dateKey = `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+    const monthDayLabel = `${date.getMonth() + 1}/${date.getDate()}`;
+    const weekdayLabel = weekdayNames[weekdayIndex];
+
+    // Wed (3) & Sun (0) closed
+    if (weekdayIndex === 0 || weekdayIndex === 3) {
+      days.push({
+        dateKey,
+        weekdayIndex,
+        weekdayLabel,
+        monthDayLabel,
+        isClosed: true,
+        isNightClinic: false,
+        hoursLabel: '정기 휴진',
+        slots: [],
+      });
+      continue;
+    }
+
+    // Sat (6): 10:00 - 15:00 continuous
+    if (weekdayIndex === 6) {
+      days.push({
+        dateKey,
+        weekdayIndex,
+        weekdayLabel,
+        monthDayLabel,
+        isClosed: false,
+        isNightClinic: false,
+        hoursLabel: '10:00 - 15:00',
+        slots: ['10:00', '11:00', '12:00', '13:00', '14:00'],
+      });
+      continue;
+    }
+
+    // Tue (2): 10:30 - 21:00 (Night Clinic), lunch 12:30 - 13:30
+    if (weekdayIndex === 2) {
+      days.push({
+        dateKey,
+        weekdayIndex,
+        weekdayLabel,
+        monthDayLabel,
+        isClosed: false,
+        isNightClinic: true,
+        hoursLabel: '10:30 - 21:00 (야간)',
+        slots: ['10:30', '11:30', '13:30', '14:30', '15:30', '16:30', '17:30', '18:30', '19:30'],
+      });
+      continue;
+    }
+
+    // Mon (1), Thu (4), Fri (5): 10:30 - 19:00, lunch 12:30 - 13:30
+    days.push({
+      dateKey,
+      weekdayIndex,
+      weekdayLabel,
+      monthDayLabel,
+      isClosed: false,
+      isNightClinic: false,
+      hoursLabel: '10:30 - 19:00',
+      slots: ['10:30', '11:30', '13:30', '14:30', '15:30', '16:30', '17:30'],
+    });
+  }
+
+  return days;
+}
+
+export function buildGoogleCalendarAddUrl(params: {
+  dateKey: string;
+  slotStart: string;
+  patientName: string;
+  phone: string;
+  topic: string;
+}): string {
+  const [year, month, day] = params.dateKey.split('-');
+  const [startHourStr, startMinStr] = params.slotStart.split(':');
+  const endHour = Number(startHourStr) + 1;
+
+  const startToken = `${year}${month}${day}T${pad2(Number(startHourStr))}${startMinStr}00`;
+  const endToken = `${year}${month}${day}T${pad2(endHour)}${startMinStr}00`;
+
+  const url = new URL('https://calendar.google.com/calendar/render');
+  url.searchParams.set('action', 'TEMPLATE');
+  url.searchParams.set(
+    'text',
+    `[${CLINIC_INFO.name}] ${params.topic || '진료예약'} (${params.patientName})`
+  );
+  url.searchParams.set('dates', `${startToken}/${endToken}`);
+  url.searchParams.set('ctz', 'Asia/Seoul');
+  url.searchParams.set('location', CLINIC_INFO.address);
+  url.searchParams.set(
+    'details',
+    [
+      `예약자: ${params.patientName}`,
+      `연락처: ${params.phone}`,
+      `진료항목: ${params.topic || '초진 상담 및 맞춤 진료'}`,
+      `병원 대표전화: ${CLINIC_INFO.phone}`,
+      `오시는길: ${CLINIC_INFO.subway}`,
+    ].join('\n')
+  );
+  url.searchParams.set('add', CALENDAR_BOOKING_CONFIG.clinicEmail);
+  return url.toString();
+}

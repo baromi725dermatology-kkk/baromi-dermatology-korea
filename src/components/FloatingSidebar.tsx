@@ -134,13 +134,13 @@ export function FloatingSidebar({
             <button
               type="button"
               onClick={() => onOpenBooking()}
-              title="빠른상담"
+              title="상담신청 제출"
               className="group flex items-center gap-3 px-3.5 py-3 text-left hover:bg-[#F2EFE9] transition-colors cursor-pointer"
             >
               <CalendarCheck className="w-4 h-4 text-[#1C1B19] shrink-0" />
               {!collapsed && (
                 <span className="text-xs font-medium text-[#1C1B19] whitespace-nowrap">
-                  빠른상담
+                  상담신청 제출
                 </span>
               )}
             </button>
@@ -245,8 +245,8 @@ export function FloatingSidebar({
               }}
               className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold text-[#1C1B19] hover:bg-[#F2EFE9] rounded-lg cursor-pointer"
             >
-              <CalendarCheck className="w-4 h-4 text-[#1C1B19]" />
-              <span>빠른상담</span>
+              <CalendarCheck className="w-4 h-4 text-[#1C1B19] shrink-0" />
+              <span className="whitespace-nowrap">상담신청 제출</span>
             </button>
             <a
               href={`tel:${CLINIC_INFO.phone}`}
@@ -279,9 +279,9 @@ export function FloatingSidebar({
           <button
             type="button"
             onClick={() => setMobileExpanded((prev) => !prev)}
-            aria-label={mobileExpanded ? '빠른 메뉴 닫기' : '빠른 상담 메뉴 열기'}
+            aria-label={mobileExpanded ? '상담 메뉴 닫기' : '상담신청 제출 메뉴 열기'}
             aria-expanded={mobileExpanded}
-            className="h-11 px-4 rounded-full bg-[#1C1B19] text-[#FAF9F6] shadow-lg flex items-center gap-2 text-sm font-medium hover:bg-[#7C634B] transition-colors cursor-pointer"
+            className="h-11 px-4 rounded-full bg-[#1C1B19] text-[#FAF9F6] shadow-lg flex items-center gap-2 text-sm font-medium hover:bg-[#7C634B] transition-colors cursor-pointer whitespace-nowrap"
           >
             {mobileExpanded ? (
               <>
@@ -291,7 +291,7 @@ export function FloatingSidebar({
             ) : (
               <>
                 <MessageSquareText className="w-4 h-4" />
-                <span>빠른상담</span>
+                <span>상담신청 제출</span>
               </>
             )}
           </button>

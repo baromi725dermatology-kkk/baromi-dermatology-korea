@@ -5,6 +5,7 @@ import {SmsQuickComposer} from './SmsQuickComposer';
 
 interface VideoAnalysisSectionProps {
   onOpenBooking: (presetTreatment?: string) => void;
+  onOpenConsult?: (presetTreatment?: string) => void;
   consultTab?: 'gform' | 'sms';
   onChangeConsultTab?: (tab: 'gform' | 'sms') => void;
 }
@@ -77,6 +78,7 @@ const VIDEO_CHAPTERS = [
 
 export function VideoAnalysisSection({
   onOpenBooking,
+  onOpenConsult,
   consultTab: controlledConsultTab,
   onChangeConsultTab,
 }: VideoAnalysisSectionProps) {
@@ -174,7 +176,7 @@ export function VideoAnalysisSection({
                   <button
                     key={spec.title}
                     type="button"
-                    onClick={() => onOpenBooking(spec.topic)}
+                    onClick={() => (onOpenConsult ?? onOpenBooking)(spec.topic)}
                     className="group text-left p-4 rounded-xl bg-[#FDF7FA] border border-[#C21875]/25 hover:border-[#C21875] hover:bg-[#FAF0F6] transition-colors cursor-pointer"
                   >
                     <p className="text-xl sm:text-[22px] font-bold tracking-tight text-[#C21875] leading-snug">

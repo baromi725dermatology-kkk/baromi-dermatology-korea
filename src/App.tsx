@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {ClinicBookingModal} from './components/ClinicBookingModal';
 import {DirectorAndSpaceSection} from './components/DirectorAndSpaceSection';
 import {EquipmentSection} from './components/EquipmentSection';
 import {FaqAndLocationSection} from './components/FaqAndLocationSection';
@@ -12,13 +13,21 @@ import {TreatmentSection} from './components/TreatmentSection';
 import {VideoAnalysisSection} from './components/VideoAnalysisSection';
 
 export default function App() {
-  const [bookingOpen, setBookingOpen] = useState(false);
-  const [presetTreatment, setPresetTreatment] = useState<string | undefined>(undefined);
+  const [appointmentOpen, setAppointmentOpen] = useState(false);
+  const [appointmentPreset, setAppointmentPreset] = useState<string | undefined>(undefined);
+
+  const [consultOpen, setConsultOpen] = useState(false);
+  const [consultPreset, setConsultPreset] = useState<string | undefined>(undefined);
   const [consultTab, setConsultTab] = useState<'gform' | 'sms'>('gform');
 
-  const handleOpenBooking = (treatment?: string) => {
-    setPresetTreatment(treatment);
-    setBookingOpen(true);
+  const handleOpenAppointment = (treatment?: string) => {
+    setAppointmentPreset(treatment);
+    setAppointmentOpen(true);
+  };
+
+  const handleOpenConsult = (treatment?: string) => {
+    setConsultPreset(treatment);
+    setConsultOpen(true);
   };
 
   const handleOpenSmsConsult = () => {
@@ -33,17 +42,18 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#1C1B19]">
-      <Header onOpenBooking={handleOpenBooking} />
+      <Header onOpenBooking={handleOpenAppointment} />
 
       <main className="flex-1">
-        <HeroSection onOpenBooking={handleOpenBooking} />
+        <HeroSection onOpenBooking={handleOpenAppointment} />
         <VideoAnalysisSection
-          onOpenBooking={handleOpenBooking}
+          onOpenBooking={handleOpenAppointment}
+          onOpenConsult={handleOpenConsult}
           consultTab={consultTab}
           onChangeConsultTab={setConsultTab}
         />
-        <TreatmentSection onOpenBooking={handleOpenBooking} />
-        <SkinMatcherSection onOpenBooking={handleOpenBooking} />
+        <TreatmentSection onOpenBooking={handleOpenAppointment} />
+        <SkinMatcherSection onOpenBooking={handleOpenAppointment} />
         <EquipmentSection />
         <DirectorAndSpaceSection />
         <FaqAndLocationSection />
@@ -52,14 +62,24 @@ export default function App() {
       <Footer />
 
       <FloatingSidebar
-        onOpenBooking={handleOpenBooking}
+        onOpenBooking={handleOpenConsult}
         onOpenSmsConsult={handleOpenSmsConsult}
       />
 
+      <ClinicBookingModal
+        isOpen={appointmentOpen}
+        presetTreatment={appointmentPreset}
+        onClose={() => setAppointmentOpen(false)}
+        onSwitchToConsultForm={() => {
+          setAppointmentOpen(false);
+          handleOpenConsult(appointmentPreset);
+        }}
+      />
+
       <ReservationModal
-        isOpen={bookingOpen}
-        presetTreatment={presetTreatment}
-        onClose={() => setBookingOpen(false)}
+        isOpen={consultOpen}
+        presetTreatment={consultPreset}
+        onClose={() => setConsultOpen(false)}
       />
     </div>
   );
