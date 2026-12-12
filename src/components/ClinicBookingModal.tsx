@@ -16,8 +16,10 @@ import {
   buildSmsUri,
   CALENDAR_BOOKING_CONFIG,
   CLINIC_INFO,
+  ClinicScheduleOptions,
   CONSULTATION_TOPIC_OPTIONS,
-  getUpcomingClinicDays,
+  DEFAULT_CLINIC_SCHEDULE_OPTIONS,
+  getClinicCalendarDays,
   normalizeConsultationTopic,
 } from '../data/clinicData';
 
@@ -42,6 +44,7 @@ interface ConfirmedBookingRecord {
 
 const STORAGE_SLOTS_KEY = 'varomi_preview_slot_counts_v1';
 const STORAGE_CAPACITY_KEY = 'varomi_preview_hourly_capacity_v1';
+const STORAGE_SCHEDULE_KEY = 'varomi_preview_schedule_options_v1';
 
 function readStoredCapacity(): number {
   try {
@@ -68,15 +71,37 @@ function readStoredSlotCounts(): Record<string, number> {
   return {};
 }
 
+function readStoredScheduleOptions(): ClinicScheduleOptions {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_SCHEDULE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<ClinicScheduleOptions>;
+      return {
+        openWednesday: Boolean(parsed.openWednesday),
+        openSunday: Boolean(parsed.openSunday),
+      };
+    }
+  } catch {
+    // Ignore storage unavailability
+  }
+  return DEFAULT_CLINIC_SCHEDULE_OPTIONS;
+}
+
 export function ClinicBookingModal({
   isOpen,
   presetTreatment,
   onClose,
   onSwitchToConsultForm,
 }: ClinicBookingModalProps) {
-  const upcomingDays = useMemo(() => getUpcomingClinicDays(12), []);
+  const [scheduleOptions, setScheduleOptions] = useState<ClinicScheduleOptions>(
+    readStoredScheduleOptions
+  );
+  const upcomingDays = useMemo(
+    () => getClinicCalendarDays(scheduleOptions),
+    [scheduleOptions]
+  );
   const firstOpenDay = useMemo(
-    () => upcomingDays.find((d) => !d.isClosed) ?? upcomingDays[0],
+    () => upcomingDays.find((d) => !d.isPast && !d.isClosed) ?? upcomingDays[0],
     [upcomingDays]
   );
 
@@ -119,16 +144,18 @@ export function ClinicBookingModal({
     getBookedCount(dateKey, slot) >= hourlyCapacity;
 
   const isDayFull = (day: (typeof upcomingDays)[number]) =>
+    !day.isPast &&
     !day.isClosed &&
     day.slots.length > 0 &&
     day.slots.every((slot) => isSlotFull(day.dateKey, slot));
 
   const requestedDay =
-    upcomingDays.find((d) => d.dateKey === selectedDateKey && !d.isClosed) ?? firstOpenDay;
+    upcomingDays.find((d) => d.dateKey === selectedDateKey && !d.isPast && !d.isClosed) ??
+    firstOpenDay;
 
   const activeDay = !isDayFull(requestedDay)
     ? requestedDay
-    : upcomingDays.find((d) => !d.isClosed && !isDayFull(d)) ?? requestedDay;
+    : upcomingDays.find((d) => !d.isPast && !d.isClosed && !isDayFull(d)) ?? requestedDay;
 
   const activeSelectedSlot =
     activeDay.slots.includes(selectedSlot) && !isSlotFull(activeDay.dateKey, selectedSlot)
@@ -136,7 +163,7 @@ export function ClinicBookingModal({
       : activeDay.slots.find((slot) => !isSlotFull(activeDay.dateKey, slot)) ?? '';
 
   const handleSelectDate = (day: (typeof upcomingDays)[number]) => {
-    if (day.isClosed || isDayFull(day)) return;
+    if (day.isPast || day.isClosed || isDayFull(day)) return;
     setSelectedDateKey(day.dateKey);
     const nextOpenSlot =
       day.slots.includes(selectedSlot) && !isSlotFull(day.dateKey, selectedSlot)
@@ -144,6 +171,20 @@ export function ClinicBookingModal({
         : day.slots.find((slot) => !isSlotFull(day.dateKey, slot)) ?? '';
     setSelectedSlot(nextOpenSlot);
     setErrorMsg('');
+  };
+
+  const handleToggleScheduleOption = (key: keyof ClinicScheduleOptions) => {
+    const nextOptions: ClinicScheduleOptions = {
+      ...scheduleOptions,
+      [key]: !scheduleOptions[key],
+    };
+    setScheduleOptions(nextOptions);
+    setErrorMsg('');
+    try {
+      window.localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(nextOptions));
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   const handleCapacityChange = (nextCapacity: number) => {
@@ -396,21 +437,52 @@ export function ClinicBookingModal({
                   </div>
                 )}
 
-                {/* Step 1: Date Picker reflecting clinic hours */}
+                {/* Step 1: Date Picker strictly ordered 월 화 수 목 금 토 (일 optional) */}
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1B19]">
                       <Calendar className="w-3.5 h-3.5 text-[#7C634B]" />
                       <span>01. 진료 날짜 선택</span>
                     </span>
                     <span className="text-[11px] text-[#5C5750]">
-                      수 · 일 정기휴진 / 화요일 21:00 야간진료
+                      {scheduleOptions.openWednesday ? '수요일 정상진료' : '수요일 휴진'} · 화요일 21:00 야간진료
+                      {scheduleOptions.openSunday ? ' · 일요일 15:00' : ' · 일요일 제외'}
                     </span>
                   </div>
-                  <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+
+                  {/* Weekday Column Header: 월 화 수 목 금 토 (+ 일 if enabled) */}
+                  <div
+                    className={`grid gap-1.5 sm:gap-2 mb-1.5 text-center text-[11px] font-semibold ${
+                      scheduleOptions.openSunday ? 'grid-cols-7' : 'grid-cols-6'
+                    }`}
+                  >
+                    {(scheduleOptions.openSunday
+                      ? ['월', '화', '수', '목', '금', '토', '일']
+                      : ['월', '화', '수', '목', '금', '토']
+                    ).map((wd) => (
+                      <div
+                        key={wd}
+                        className={`py-1 rounded-md ${
+                          wd === '수' && !scheduleOptions.openWednesday
+                            ? 'text-[#8E877E] bg-[#F2EFE9]'
+                            : wd === '화'
+                              ? 'text-[#C21875]'
+                              : 'text-[#5C5750]'
+                        }`}
+                      >
+                        {wd}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div
+                    className={`grid gap-1.5 sm:gap-2 ${
+                      scheduleOptions.openSunday ? 'grid-cols-7' : 'grid-cols-6'
+                    }`}
+                  >
                     {upcomingDays.map((day) => {
                       const dayFull = isDayFull(day);
-                      const isDisabled = day.isClosed || dayFull;
+                      const isDisabled = day.isPast || day.isClosed || dayFull;
                       const isSelected = !isDisabled && day.dateKey === activeDay.dateKey;
                       return (
                         <button
@@ -420,26 +492,43 @@ export function ClinicBookingModal({
                           aria-disabled={isDisabled}
                           tabIndex={isDisabled ? -1 : 0}
                           onClick={() => handleSelectDate(day)}
-                          className={`p-2 rounded-xl border text-center transition-colors ${
-                            dayFull
-                              ? 'bg-[#FDF7FA] border-[#C21875]/35 text-[#8A7D75] cursor-not-allowed pointer-events-none select-none'
-                              : day.isClosed
-                                ? 'bg-[#F6F4EF] border-[#E5E0D8] text-[#A39B90] cursor-not-allowed pointer-events-none select-none'
-                                : isSelected
-                                  ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19] cursor-pointer'
-                                  : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#7C634B] cursor-pointer'
+                          className={`p-1.5 sm:p-2 rounded-xl border text-center transition-colors ${
+                            day.isPast
+                              ? 'bg-[#F8F6F2] border-[#ECE8E1] text-[#B8B1A7] cursor-not-allowed pointer-events-none select-none'
+                              : dayFull
+                                ? 'bg-[#FDF7FA] border-[#C21875]/35 text-[#8A7D75] cursor-not-allowed pointer-events-none select-none'
+                                : day.isClosed
+                                  ? 'bg-[#E8E5DF] border-[#D5CFC6] text-[#7F7970] cursor-not-allowed pointer-events-none select-none'
+                                  : isSelected
+                                    ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19] cursor-pointer'
+                                    : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#7C634B] cursor-pointer'
                           }`}
                         >
-                          <div className="text-[11px] opacity-80">{day.weekdayLabel}</div>
                           <div className="text-xs sm:text-sm font-mono tabular-nums font-semibold">
                             {day.monthDayLabel}
                           </div>
                           <div
                             className={`mt-0.5 text-[10px] ${
-                              dayFull ? 'font-bold text-[#C21875]' : ''
+                              dayFull
+                                ? 'font-bold text-[#C21875]'
+                                : day.isClosed && !day.isPast
+                                  ? 'font-semibold text-[#7F7970]'
+                                  : day.isNightClinic && !day.isPast
+                                    ? isSelected
+                                      ? 'text-[#F5B8D8]'
+                                      : 'text-[#C21875] font-semibold'
+                                    : ''
                             }`}
                           >
-                            {dayFull ? '마감' : day.isClosed ? '휴진' : day.isNightClinic ? '야간' : '진료'}
+                            {day.isPast
+                              ? '지난날'
+                              : dayFull
+                                ? '마감'
+                                : day.isClosed
+                                  ? '휴진'
+                                  : day.isNightClinic
+                                    ? '야간'
+                                    : '진료'}
                           </div>
                         </button>
                       );
@@ -447,18 +536,18 @@ export function ClinicBookingModal({
                   </div>
                 </div>
 
-                {/* Step 2: Hourly Slot Picker showing per-hour capacity */}
+                {/* Step 2: Hourly Slot Picker active only for working hours */}
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1B19]">
                       <Clock className="w-3.5 h-3.5 text-[#7C634B]" />
                       <span>
-                        02. 희망 시간 선택 ({activeDay.monthDayLabel} {activeDay.weekdayLabel} ·{' '}
+                        02. 근무시간 예약 가능 시간 ({activeDay.monthDayLabel} {activeDay.weekdayLabel} ·{' '}
                         {activeDay.hoursLabel})
                       </span>
                     </span>
                     <span className="text-[11px] font-medium text-[#7C634B]">
-                      현재 시간당 정원 {hourlyCapacity}명 기준
+                      시간당 정원 {hourlyCapacity}명 기준
                     </span>
                   </div>
 
@@ -723,6 +812,68 @@ export function ClinicBookingModal({
                       테스트 예약수 초기화
                     </button>
                   </div>
+                </div>
+              </div>
+
+              {/* 2-B. Configurable Wednesday & Sunday Schedule Architecture */}
+              <div className="p-4 rounded-xl bg-[#FFFFFF] border border-[#E5E0D8] space-y-3">
+                <div className="flex items-center gap-2 font-semibold text-[#1C1B19]">
+                  <Calendar className="w-4 h-4 text-[#7C634B] shrink-0" />
+                  <span>요일별 진료 · 휴진 확장 설정 (수요일 · 일요일 개방 구조)</span>
+                </div>
+                <p className="text-xs text-[#5C5750] leading-relaxed">
+                  현재 <strong>수요일</strong>은 회색 &apos;휴진&apos; 비활성 상태로 표시되고 <strong>일요일</strong>은 고객 화면에서 숨겨져 있습니다.
+                  차후 병원 운영 변경 시 관리자 설정에서 아래처럼 바로 진료를 열 수 있도록 구조화되어 있습니다.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleScheduleOption('openWednesday')}
+                    className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
+                      scheduleOptions.openWednesday
+                        ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19]'
+                        : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#7C634B]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                      <span>수요일 진료 설정</span>
+                      <span>{scheduleOptions.openWednesday ? '진료 열림' : '휴진 (회색)'}</span>
+                    </div>
+                    <p
+                      className={`mt-1 text-[11px] ${
+                        scheduleOptions.openWednesday ? 'text-[#FAF9F6]/80' : 'text-[#5C5750]'
+                      }`}
+                    >
+                      {scheduleOptions.openWednesday
+                        ? '10:30 - 19:00 예약 활성화 중 (클릭 시 휴진)'
+                        : '클릭해 수요일 예약 활성화 미리보기'}
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleToggleScheduleOption('openSunday')}
+                    className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
+                      scheduleOptions.openSunday
+                        ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19]'
+                        : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#7C634B]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                      <span>일요일 예약창 설정</span>
+                      <span>{scheduleOptions.openSunday ? '열림 (월~일)' : '숨김 (월~토)'}</span>
+                    </div>
+                    <p
+                      className={`mt-1 text-[11px] ${
+                        scheduleOptions.openSunday ? 'text-[#FAF9F6]/80' : 'text-[#5C5750]'
+                      }`}
+                    >
+                      {scheduleOptions.openSunday
+                        ? '10:00 - 15:00 일요 예약 노출 중 (클릭 시 숨김)'
+                        : '클릭해 일요일 예약창 열기 미리보기'}
+                    </p>
+                  </button>
                 </div>
               </div>
 

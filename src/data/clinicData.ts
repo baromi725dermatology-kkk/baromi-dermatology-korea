@@ -525,11 +525,22 @@ export const CALENDAR_BOOKING_CONFIG = {
   capacityPresets: [5, 10, 15, 20],
 };
 
+export interface ClinicScheduleOptions {
+  openWednesday: boolean;
+  openSunday: boolean;
+}
+
+export const DEFAULT_CLINIC_SCHEDULE_OPTIONS: ClinicScheduleOptions = {
+  openWednesday: false,
+  openSunday: false,
+};
+
 export interface ClinicDaySchedule {
   dateKey: string; // YYYY-MM-DD
   weekdayIndex: number; // 0=Sun ... 6=Sat
   weekdayLabel: string;
   monthDayLabel: string;
+  isPast: boolean;
   isClosed: boolean;
   isNightClinic: boolean;
   hoursLabel: string;
@@ -540,74 +551,124 @@ function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-export function getUpcomingClinicDays(count = 12): ClinicDaySchedule[] {
-  const days: ClinicDaySchedule[] = [];
-  const weekdayNames = ['일', '월', '화', '수', '목', '금', '토'];
-  const now = new Date();
-
-  for (let offset = 0; offset < count; offset += 1) {
-    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
-    const weekdayIndex = date.getDay();
-    const dateKey = `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
-    const monthDayLabel = `${date.getMonth() + 1}/${date.getDate()}`;
-    const weekdayLabel = weekdayNames[weekdayIndex];
-
-    // Wed (3) & Sun (0) closed
-    if (weekdayIndex === 0 || weekdayIndex === 3) {
-      days.push({
-        dateKey,
-        weekdayIndex,
-        weekdayLabel,
-        monthDayLabel,
+function getWeekdayScheduleRule(
+  weekdayIndex: number,
+  options: ClinicScheduleOptions
+): {
+  isClosed: boolean;
+  isNightClinic: boolean;
+  hoursLabel: string;
+  slots: string[];
+} {
+  // Sunday (0)
+  if (weekdayIndex === 0) {
+    if (!options.openSunday) {
+      return {
         isClosed: true,
         isNightClinic: false,
         hoursLabel: '정기 휴진',
         slots: [],
-      });
-      continue;
+      };
     }
+    return {
+      isClosed: false,
+      isNightClinic: false,
+      hoursLabel: '10:00 - 15:00 (일요진료)',
+      slots: ['10:00', '11:00', '12:00', '13:00', '14:00'],
+    };
+  }
 
-    // Sat (6): 10:00 - 15:00 continuous
-    if (weekdayIndex === 6) {
-      days.push({
-        dateKey,
-        weekdayIndex,
-        weekdayLabel,
-        monthDayLabel,
-        isClosed: false,
+  // Wednesday (3)
+  if (weekdayIndex === 3) {
+    if (!options.openWednesday) {
+      return {
+        isClosed: true,
         isNightClinic: false,
-        hoursLabel: '10:00 - 15:00',
-        slots: ['10:00', '11:00', '12:00', '13:00', '14:00'],
-      });
-      continue;
+        hoursLabel: '정기 휴진',
+        slots: [],
+      };
     }
-
-    // Tue (2): 10:30 - 21:00 (Night Clinic), lunch 12:30 - 13:30
-    if (weekdayIndex === 2) {
-      days.push({
-        dateKey,
-        weekdayIndex,
-        weekdayLabel,
-        monthDayLabel,
-        isClosed: false,
-        isNightClinic: true,
-        hoursLabel: '10:30 - 21:00 (야간)',
-        slots: ['10:30', '11:30', '13:30', '14:30', '15:30', '16:30', '17:30', '18:30', '19:30'],
-      });
-      continue;
-    }
-
-    // Mon (1), Thu (4), Fri (5): 10:30 - 19:00, lunch 12:30 - 13:30
-    days.push({
-      dateKey,
-      weekdayIndex,
-      weekdayLabel,
-      monthDayLabel,
+    return {
       isClosed: false,
       isNightClinic: false,
       hoursLabel: '10:30 - 19:00',
       slots: ['10:30', '11:30', '13:30', '14:30', '15:30', '16:30', '17:30'],
-    });
+    };
+  }
+
+  // Saturday (6): 10:00 - 15:00 continuous
+  if (weekdayIndex === 6) {
+    return {
+      isClosed: false,
+      isNightClinic: false,
+      hoursLabel: '10:00 - 15:00',
+      slots: ['10:00', '11:00', '12:00', '13:00', '14:00'],
+    };
+  }
+
+  // Tuesday (2): 10:30 - 21:00 (Night Clinic), lunch 12:30 - 13:30
+  if (weekdayIndex === 2) {
+    return {
+      isClosed: false,
+      isNightClinic: true,
+      hoursLabel: '10:30 - 21:00 (야간)',
+      slots: ['10:30', '11:30', '13:30', '14:30', '15:30', '16:30', '17:30', '18:30', '19:30'],
+    };
+  }
+
+  // Monday (1), Thursday (4), Friday (5): 10:30 - 19:00, lunch 12:30 - 13:30
+  return {
+    isClosed: false,
+    isNightClinic: false,
+    hoursLabel: '10:30 - 19:00',
+    slots: ['10:30', '11:30', '13:30', '14:30', '15:30', '16:30', '17:30'],
+  };
+}
+
+export function getClinicCalendarDays(
+  options: ClinicScheduleOptions = DEFAULT_CLINIC_SCHEDULE_OPTIONS
+): ClinicDaySchedule[] {
+  const days: ClinicDaySchedule[] = [];
+  const weekdayNames = ['일', '월', '화', '수', '목', '금', '토'];
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayWeekday = todayStart.getDay();
+
+  // Align strictly to Monday start: 월 화 수 목 금 토 (and 일 if openSunday is enabled)
+  const startOffset =
+    todayWeekday === 0 ? (options.openSunday ? -6 : 1) : 1 - todayWeekday;
+  const numWeeks =
+    todayWeekday === 5 || todayWeekday === 6 || (todayWeekday === 0 && options.openSunday)
+      ? 3
+      : 2;
+
+  for (let week = 0; week < numWeeks; week += 1) {
+    const daysInWeek = options.openSunday ? 7 : 6;
+    for (let col = 0; col < daysInWeek; col += 1) {
+      const date = new Date(
+        todayStart.getFullYear(),
+        todayStart.getMonth(),
+        todayStart.getDate() + startOffset + week * 7 + col
+      );
+      const weekdayIndex = date.getDay();
+      const dateKey = `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+      const monthDayLabel = `${date.getMonth() + 1}/${date.getDate()}`;
+      const weekdayLabel = weekdayNames[weekdayIndex];
+      const isPast = date.getTime() < todayStart.getTime();
+      const rule = getWeekdayScheduleRule(weekdayIndex, options);
+
+      days.push({
+        dateKey,
+        weekdayIndex,
+        weekdayLabel,
+        monthDayLabel,
+        isPast,
+        isClosed: rule.isClosed,
+        isNightClinic: rule.isNightClinic,
+        hoursLabel: rule.hoursLabel,
+        slots: rule.slots,
+      });
+    }
   }
 
   return days;

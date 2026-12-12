@@ -6,23 +6,54 @@ interface HeroSectionProps {
   onOpenBooking: (presetTreatment?: string) => void;
 }
 
+const HOURS_BARS = [
+  {
+    day: '화 야간',
+    barClass: 'left-[4.5%] w-[95.5%] bg-[#C21875]',
+    endLabel: '10:30-21시',
+    isClosed: false,
+  },
+  {
+    day: '월목금',
+    barClass: 'left-[4.5%] w-[77.3%] bg-[#7C634B]',
+    endLabel: '10:30-19시',
+    isClosed: false,
+  },
+  {
+    day: '토요일',
+    barClass: 'left-0 w-[45.5%] bg-[#1C1B19]',
+    endLabel: '10:00-15시',
+    isClosed: false,
+  },
+  {
+    day: '수 · 일',
+    barClass: '',
+    endLabel: '휴진',
+    isClosed: true,
+  },
+];
+
 const KEY_FACTS = [
   {
+    id: 'director',
     label: '대표원장 1:1 전담 진료',
     value: '마취통증의학과 전문의',
     detail: '통증을 줄이는 정밀 안전 프로토콜',
   },
   {
+    id: 'location',
     label: '청담역 8번 출구 2분',
     value: '삼성로 725 피제이빌딩 4층',
     detail: '청담동 31-12 · 건물 내 주차 지원',
   },
   {
+    id: 'hours',
     label: '화요일 야간진료 운영',
     value: '10:30 - 21:00',
     detail: '월·목·금 19시 / 토 15시 / 수·일 휴진',
   },
   {
+    id: 'authentic',
     label: '정품·정량 눈앞 개봉',
     value: '100% 정품 팁 · 바이알',
     detail: '텐써마·텐테라·스컬트라·줄기세포',
@@ -95,12 +126,46 @@ export function HeroSection({onOpenBooking}: HeroSectionProps) {
         {/* Full-Width 4-Column Clinic Key-Fact Strip below the hero split */}
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#E5E0D8] rounded-2xl bg-[#FFFFFF] divide-y sm:divide-y-0 sm:divide-x divide-[#E5E0D8]">
           {KEY_FACTS.map((fact) => (
-            <div key={fact.label} className="p-5 sm:p-6">
+            <div key={fact.id} className="p-5 sm:p-6">
               <p className="text-xs font-medium text-[#7C634B]">{fact.label}</p>
               <p className="mt-1.5 text-base sm:text-[17px] font-semibold text-[#1C1B19] tabular-nums">
                 {fact.value}
               </p>
-              <p className="mt-1 text-xs text-[#5C5750] leading-relaxed">{fact.detail}</p>
+
+              {fact.id === 'hours' ? (
+                <div
+                  className="mt-2.5 space-y-1.5"
+                  aria-label="요일별 진료 가능 시간 그래프: 화요일 야간 10:30~21시, 월·목·금 10:30~19시, 토요일 10:00~15시, 수·일 휴진"
+                >
+                  {HOURS_BARS.map((row) => (
+                    <div key={row.day} className="grid grid-cols-[44px_1fr_54px] items-center gap-2 text-[11px]">
+                      <span
+                        className={`font-medium whitespace-nowrap ${
+                          row.isClosed ? 'text-[#A39B90]' : 'text-[#1C1B19]'
+                        }`}
+                      >
+                        {row.day}
+                      </span>
+                      <div className="relative h-2 rounded-full bg-[#F2EFE9] overflow-hidden">
+                        {!row.isClosed && (
+                          <span
+                            className={`absolute inset-y-0 rounded-full ${row.barClass}`}
+                          />
+                        )}
+                      </div>
+                      <span
+                        className={`text-right font-mono tabular-nums text-[10px] whitespace-nowrap ${
+                          row.isClosed ? 'text-[#A39B90] font-medium' : 'text-[#5C5750]'
+                        }`}
+                      >
+                        {row.endLabel}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-1 text-xs text-[#5C5750] leading-relaxed">{fact.detail}</p>
+              )}
             </div>
           ))}
         </div>
