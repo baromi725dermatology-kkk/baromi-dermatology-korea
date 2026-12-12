@@ -45,18 +45,20 @@ export interface SkinConcernOption {
 }
 
 export const CLINIC_IMAGES = {
-  heroInterior: '/src/assets/images/clinic_hero_interior_1797047462867.jpg',
+  heroInterior: '/src/assets/images/clinic_hero_baromi_1797049267137.jpg',
   consultationSuite: '/src/assets/images/clinic_consultation_suite_1797047464337.jpg',
   equipmentLifting: '/src/assets/images/equipment_lifting_suite_1797047464865.jpg',
   equipmentLaser: '/src/assets/images/equipment_laser_ldm_1797047465809.jpg',
   privateRoom: '/src/assets/images/clinic_private_room_1797047465571.jpg',
-  skinboosterCare: '/src/assets/images/clinic_skinbooster_care_1797047465022.jpg',
+  skinboosterCare: '/src/assets/images/clinic_skinbooster_baromi_1797049267652.jpg',
 };
 
 export const CLINIC_INFO = {
-  name: '바로미의원',
-  englishName: 'VAROMI CLINIC',
+  name: '바로미 피부과의원',
+  englishName: 'VAROMI DERMATOLOGY',
   phone: '02-543-4041',
+  smsPhone: '010-3962-7856',
+  smsPhoneDigits: '01039627856',
   address: '서울특별시 강남구 삼성로 725, 피제이빌딩 4층 (청담동 31-12)',
   subway: '지하철 7호선 청담역 8번 출구 도보 약 2분 (135m)',
   parking: '건물 내 주차 가능 (내원 전 데스크 사전 문의 권장)',
@@ -66,7 +68,7 @@ export const CLINIC_INFO = {
     bio: '풍부한 마취통증의학과 임상 노하우와 미용의학 학술 연구를 바탕으로, 시술 중 통증과 불안을 최소화하면서 해부학적으로 가장 안전하고 자연스러운 안티에이징 결과를 설계합니다.',
     credentials: [
       '마취통증의학과 전문의',
-      '현) 바로미의원 대표원장',
+      '현) 바로미 피부과의원 대표원장',
       '전) 대한필러학회 회장',
       '전·현) 대한비만미용학회 수석부회장',
       '대한미용의학회 등 다수 학술대회 리프팅·스킨부스터 초청 강연',
@@ -122,46 +124,46 @@ export const TREATMENTS: TreatmentItem[] = [
     id: 'premium-lifting-trio',
     category: 'lifting',
     categoryLabel: '리프팅 · 타이트닝',
-    name: '울쎄라 · 써마지 · 인모드 맞춤 리프팅',
+    name: '울쎄라 리프팅 · 써마지 · 인모드 맞춤 프로토콜',
     englishName: 'Ultherapy · Thermage · InMode Protocol',
     summary:
-      '피부가 얇고 탄력이 떨어진 경우, 이중턱·심부볼 지방이 동반된 경우 등 얼굴형과 피부 두께에 맞춰 울쎄라·써마지·인모드 에너지를 단독 또는 병행 설계합니다.',
-    target: '이중턱 · 심부볼 · 얇은 피부 잔주름',
+      '실시간 초음파 영상(DeepSEE)으로 SMAS 근막층을 직접 확인하며 시술하는 울쎄라 리프팅을 중심으로, 피부 두께·지방량에 따라 써마지·인모드 에너지를 정밀 조합합니다.',
+    target: '턱선 처짐 · 이중턱 · 심부볼 윤곽',
     duration: '약 45-60분',
     anesthesia: '맞춤 국소/수면 마취 선택',
     recovery: '당일 세안 및 메이크업 가능',
     cycle: '6-12개월 간격',
-    highlights: ['실시간 영상 진단 기반 에너지 설계', '볼패임 방지 정밀 샷 배분', '실리프팅·에어젯 병행 가능'],
+    highlights: ['울쎄라 정품 팁 정밀 샷 배분', '볼패임 방지 해부학 디자인', '텐써마·실리프팅 병행 가능'],
   },
   {
-    id: 'sculptra-ellanse',
+    id: 'radiesse-sculptra',
     category: 'collagen',
     categoryLabel: '콜라겐 · 줄기세포',
-    name: '스컬트라 · 엘란쎄 콜라겐 부스터',
-    englishName: 'Sculptra · Ellansé Biostimulator',
+    name: '래디어스 전문 · 스컬트라 · 엘란쎄 콜라겐',
+    englishName: 'Radiesse CaHA · Sculptra · Ellansé',
     summary:
-      '인위적인 이물감 없이 피부 스스로 콜라겐을 생성하도록 유도하여 꺼진 볼, 관자놀이, 팔자 부위에 탄력과 볼륨을 자연스럽게 채워주는 안티에이징 프로그램입니다.',
-    target: '볼패임 · 탄력 저하 · 자연스러운 볼륨',
+      '즉각적인 윤곽 지지력과 함께 체내 타입 I·III 콜라겐 및 엘라스틴 생성을 촉진하는 래디어스(CaHA) 전문 시술을 비롯하여, 스컬트라·엘란쎄로 자연스러운 탄력 볼륨을 완성합니다.',
+    target: '꺼진 볼 · 턱끝 윤곽 · 목·얼굴 탄력 저하',
     duration: '약 30분',
     anesthesia: '무통 캐뉼라 국소 마취',
     recovery: '1-2일 내 미세 붓기 진정',
-    cycle: '4주 간격 2-3회 또는 1-2년 유지',
-    highlights: ['자가 콜라겐 타입 I/III 생성 유도', '결절 예방 수화 및 마사지 프로토콜', '대표원장 직접 해부학적 층별 주입'],
+    cycle: '12-18개월 이상 유지',
+    highlights: ['래디어스 정품 CaHA 콜라겐 리모델링', '턱끝·중안면 자연스러운 입체감', '대표원장 직접 층별 주입'],
   },
   {
-    id: 'stemcell-exoboost',
+    id: 'hillowave-stemcell',
     category: 'collagen',
     categoryLabel: '콜라겐 · 줄기세포',
-    name: '제대혈 줄기세포 · 엑소부스터 · 힐로웨이브',
-    englishName: 'Cord Blood Stem Cell · ExoBoost · Hillowave',
+    name: '힐로웨이브 · 제대혈 줄기세포 · 엑소부스터',
+    englishName: 'HILO WAVE · Cord Blood Stem Cell · ExoBoost',
     summary:
-      '제대혈 유래 줄기세포 배양액, 고농축 엑소좀, 그리고 키토산·히알루론산 기반 최신 스킨부스터(힐로웨이브, 레스노베 크리스탈)를 결합해 손상된 피부 장벽과 광채를 회복합니다.',
-    target: '피부 노화 · 칙칙한 안색 · 민감성 장벽 저하',
+      '듀얼 히알루론산 복합체 힐로웨이브(HILO WAVE)와 제대혈 줄기세포 배양액·엑소좀을 결합하여, 얇고 건조해진 진피층에 수분과 탄력 밀도를 채우고 피부 장벽을 건강하게 회복합니다.',
+    target: '속건조 · 잔주름 · 칙칙한 안색 · 탄력 저하',
     duration: '약 30-40분',
     anesthesia: '연고마취 + LDM 진정 관리',
     recovery: '엠보싱 1-2일 내 흡수',
     cycle: '2-4주 간격 3회 권장',
-    highlights: ['진피 환경 근본 개선', '학회 강연 검증 최신 키토산 스킨부스터', '시술 직후 LDM 수분·진정 케어 포함'],
+    highlights: ['힐로웨이브 진피 수분·탄력 동시 케어', '키토산·줄기세포 스킨부스터 결합', '시술 직후 LDM 진정 포함'],
   },
   {
     id: 'manhole-pore-scar',
@@ -197,16 +199,16 @@ export const TREATMENTS: TreatmentItem[] = [
     id: 'petit-contour',
     category: 'petit',
     categoryLabel: '쁘띠 · 윤곽 · 통증케어',
-    name: '커스텀 필러 · 보톡스 · GPC 윤곽주사',
-    englishName: 'Custom Filler · Botulinum Toxin · GPC Contouring',
+    name: '입술필러 · 커스텀 필러 · 보톡스 · GPC 윤곽주사',
+    englishName: 'Lip Filler · Custom Filler · Botulinum Toxin',
     summary:
-      '대한필러학회 회장을 역임한 유재욱 대표원장이 얼굴의 동적 표정과 골격 비율을 분석해 1:1 맞춤형 필러·보톡스 및 GPC·지방분해 윤곽 주사를 시행합니다.',
-    target: '이마·앞볼·입술 볼륨 · 사각턱·표정주름 · 이중턱',
+      '대한필러학회 회장을 역임한 유재욱 대표원장이 인중 비율과 입꼬리 각도를 정교하게 맞춰주는 입술필러부터 얼굴 전체 비율 맞춤 필러·보톡스·GPC 윤곽주사를 시행합니다.',
+    target: '입술 볼륨·인중 비율 · 이마·앞볼 · 이중턱',
     duration: '약 20-30분',
-    anesthesia: '특수 미세 캐뉼라 · 신경차단 선택',
+    anesthesia: '신경차단 무통케어 · 미세 캐뉼라',
     recovery: '즉시 일상생활 가능',
     cycle: '보톡스 3-6개월 · 필러 12개월+',
-    highlights: ['혈관 손상 방지 안전 캐뉼라 테크닉', '정품 정량 눈앞 개봉 원칙', '과교정 없는 청담 프리미엄 밸런스'],
+    highlights: ['자연스러운 인중 단축 입술필러 디자인', '정품 정량 눈앞 개봉 원칙', '과교정 없는 청담 프리미엄 밸런스'],
   },
 ];
 
@@ -361,17 +363,17 @@ export const SKIN_CONCERNS: SkinConcernOption[] = [
     id: 'volume-aging',
     label: '얼굴 꺼짐 · 잔주름 · 푸석한 피부 노화',
     detail: '필러의 인위적인 볼륨감보다 자연스러운 자가 콜라겐 탄력을 원할 때',
-    recommendedIds: ['sculptra-ellanse', 'stemcell-exoboost'],
-    protocolTitle: '스컬트라/엘란쎄 + 제대혈 줄기세포 · 엑소부스터',
+    recommendedIds: ['radiesse-sculptra', 'hillowave-stemcell'],
+    protocolTitle: '래디어스·스컬트라 + 힐로웨이브 · 줄기세포 부스터',
     protocolSummary:
-      '꺼진 부위에는 콜라겐 부스터로 자연스러운 볼륨을 세우고, 표층 피부에는 줄기세포·엑소좀·힐로웨이브를 더해 속광과 장벽을 동시에 회복합니다.',
+      '꺼진 부위에는 래디어스·콜라겐 부스터로 자연스러운 볼륨을 세우고, 표층 피부에는 힐로웨이브·줄기세포·엑소좀을 더해 속광과 장벽을 동시에 회복합니다.',
     expectedTimeline: '시술 후 2~4주부터 서서히 차오르는 자연스러운 탄력과 광채',
   },
   {
     id: 'redness-tone',
     label: '안면 홍조 · 기미 잡티 · 예민한 장벽',
     detail: '자극이 적고 다운타임 없이 깨끗한 피부 톤과 수분 진정을 원할 때',
-    recommendedIds: ['clarity-ldm', 'stemcell-exoboost'],
+    recommendedIds: ['clarity-ldm', 'hillowave-stemcell'],
     protocolTitle: '클라리티 아이스 토닝 + LDM-MED 수분 장벽 케어',
     protocolSummary:
       '듀얼 파장 클라리티의 ICD 쿨링 조사로 색소와 혈관 홍조를 저자극으로 완화한 뒤, LDM 고밀도 초음파로 예민해진 피부 장벽을 즉각 진정시킵니다.',
@@ -383,7 +385,7 @@ export const CLINIC_FAQS = [
   {
     question: '리프팅이나 스킨부스터 시술 시 통증이 많이 아픈가요?',
     answer:
-      '바로미의원은 마취통증의학과 전문의인 유재욱 대표원장이 직접 진료합니다. 연고 마취 외에도 시술 부위와 개인별 통증 민감도에 따라 국소 신경 마취, 쿨링 케어 등 체계적인 무통 프로토콜을 적용해 편안하게 시술받으실 수 있습니다.',
+      '바로미 피부과의원은 마취통증의학과 전문의인 유재욱 대표원장이 직접 진료합니다. 연고 마취 외에도 시술 부위와 개인별 통증 민감도에 따라 국소 신경 마취, 쿨링 케어 등 체계적인 무통 프로토콜을 적용해 편안하게 시술받으실 수 있습니다.',
   },
   {
     question: '화요일 야간진료와 수요일 휴진 일정을 자세히 알고 싶습니다.',
@@ -406,3 +408,83 @@ export const CLINIC_FAQS = [
       '서울 강남구 삼성로 725 피제이빌딩 내 주차가 가능하며, 7호선 청담역 8번 출구에서도 도보 약 2분(135m) 거리로 대중교통 접근성이 매우 우수합니다. 내원 전 대표번호(02-543-4041)로 연락 주시면 주차 안내를 도와드립니다.',
   },
 ];
+
+export interface ConsultationTopicOption {
+  value: string;
+  label: string;
+  isExactFormCheckbox?: boolean;
+}
+
+export const CONSULTATION_TOPIC_OPTIONS: ConsultationTopicOption[] = [
+  {value: '입술필러', label: '입술필러 (Lip Filler)', isExactFormCheckbox: true},
+  {value: '힐로웨이브', label: '힐로웨이브 (HILO WAVE)', isExactFormCheckbox: true},
+  {value: '래디어스', label: '래디어스 전문 (Radiesse)', isExactFormCheckbox: true},
+  {value: '울쎄라 리프팅', label: '울쎄라 리프팅 (Ultherapy Lifting)', isExactFormCheckbox: true},
+  {value: '텐써마 · 텐테라 듀얼 리프팅', label: '텐써마 · 텐테라 듀얼 리프팅'},
+  {value: '영상 속 비율·윤곽 맞춤 상담', label: '영상 속 비율·윤곽 맞춤 상담'},
+  {value: '제대혈 줄기세포 · 엑소부스터', label: '제대혈 줄기세포 · 엑소부스터'},
+  {value: '맨홀주사 · 모공·흉터 재생 치료', label: '맨홀주사 · 모공·흉터 재생 치료'},
+  {value: '클라리티 레이저 · LDM 물방울 리프팅', label: '클라리티 레이저 · LDM 물방울 리프팅'},
+];
+
+export const CONSULTATION_TOPICS = CONSULTATION_TOPIC_OPTIONS.map((item) => item.value);
+
+export const GOOGLE_FORM_CONFIG = {
+  shortUrl: 'https://forms.gle/kqJu5NeW7iWVCS4K9',
+  formUrl:
+    'https://docs.google.com/forms/d/e/1FAIpQLSdX-XZTVe8Jp_5iI4G__LlA97h11kYuKsuFAipj9wtJ-AOjTQ/viewform',
+  entryIds: {
+    nickname: 'entry.2005620554',
+    phone: 'entry.1045781291',
+    email: 'entry.1065046570',
+    topic: 'entry.1166974658',
+  },
+};
+
+export function buildGoogleFormUrl(params: {
+  nickname: string;
+  phone: string;
+  email?: string;
+  topic?: string;
+}): string {
+  const url = new URL(GOOGLE_FORM_CONFIG.formUrl);
+  url.searchParams.set('usp', 'pp_url');
+
+  if (params.nickname.trim()) {
+    url.searchParams.set(GOOGLE_FORM_CONFIG.entryIds.nickname, params.nickname.trim());
+  }
+  if (params.phone.trim()) {
+    url.searchParams.set(GOOGLE_FORM_CONFIG.entryIds.phone, params.phone.trim());
+  }
+  if (params.email && params.email.trim()) {
+    url.searchParams.set(GOOGLE_FORM_CONFIG.entryIds.email, params.email.trim());
+  }
+
+  const cleanTopic = params.topic?.trim();
+  if (cleanTopic) {
+    const matchedExact = CONSULTATION_TOPIC_OPTIONS.find(
+      (opt) => opt.isExactFormCheckbox && opt.value === cleanTopic
+    );
+    if (matchedExact) {
+      url.searchParams.set(GOOGLE_FORM_CONFIG.entryIds.topic, matchedExact.value);
+    } else {
+      // Map longer or custom treatment names to Google Form checkbox "Other" field
+      const fuzzyExact = CONSULTATION_TOPIC_OPTIONS.find(
+        (opt) => opt.isExactFormCheckbox && cleanTopic.includes(opt.value)
+      );
+      if (fuzzyExact) {
+        url.searchParams.set(GOOGLE_FORM_CONFIG.entryIds.topic, fuzzyExact.value);
+      } else {
+        url.searchParams.set(GOOGLE_FORM_CONFIG.entryIds.topic, '__other_option__');
+        url.searchParams.set(
+          `${GOOGLE_FORM_CONFIG.entryIds.topic}.other_option_response`,
+          cleanTopic
+        );
+      }
+    }
+  }
+
+  return url.toString();
+}
+
+

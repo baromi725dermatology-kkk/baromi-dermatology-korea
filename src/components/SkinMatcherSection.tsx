@@ -48,7 +48,7 @@ export function SkinMatcherSection({onOpenBooking}: SkinMatcherSectionProps) {
             피부 고민과 라이프스타일에 맞는 프로토콜 찾기
           </h2>
           <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#5C5750]">
-            현재 가장 신경 쓰이는 피부 고민과 회복 일정, 통증 민감도를 선택하면 바로미의원의 대표 시술 조합을 바로 확인하실 수 있습니다.
+            현재 가장 신경 쓰이는 피부 고민과 회복 일정, 통증 민감도를 선택하면 바로미 피부과의원의 대표 시술 조합을 바로 확인하실 수 있습니다.
           </p>
         </div>
 

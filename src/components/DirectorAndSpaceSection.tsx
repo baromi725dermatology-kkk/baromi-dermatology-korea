@@ -16,7 +16,7 @@ export function DirectorAndSpaceSection() {
             <div className="h-[300px] sm:h-[380px] lg:h-full lg:min-h-[440px] rounded-2xl overflow-hidden border border-[#E5E0D8] bg-[#EBE6DD] relative">
               <ClinicImage
                 src={CLINIC_IMAGES.consultationSuite}
-                alt="바로미의원 유재욱 대표원장 1:1 정밀 상담실"
+                alt="바로미 피부과의원 유재욱 대표원장 1:1 정밀 상담실"
                 fallbackTitle="1:1 정밀 상담실"
                 className="w-full h-full object-cover"
               />
@@ -80,7 +80,7 @@ export function DirectorAndSpaceSection() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
               <p className="text-xs font-medium text-[#7C634B] mb-2">
-                청담 바로미의원 원내 공간
+                청담 바로미 피부과의원 원내 공간
               </p>
               <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1C1B19]">
                 프라이빗하고 안락한 원내 환경

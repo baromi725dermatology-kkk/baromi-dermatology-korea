@@ -48,7 +48,7 @@ export function Footer() {
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#FAF9F6]/60">
           <p>
-            바로미의원 · 대표원장 {CLINIC_INFO.director.name} · 서울 강남구 삼성로 725 피제이빌딩 4층
+            바로미 피부과의원 · 대표원장 {CLINIC_INFO.director.name} · 서울 강남구 삼성로 725 피제이빌딩 4층
           </p>
           <p>© {new Date().getFullYear()} VAROMI CLINIC. All rights reserved.</p>
         </div>

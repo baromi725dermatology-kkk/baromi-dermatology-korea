@@ -1,0 +1,237 @@
+import {useState} from 'react';
+import {Check, Copy, MessageSquare, Send} from 'lucide-react';
+import {CLINIC_INFO} from '../data/clinicData';
+
+interface SmsQuickComposerProps {
+  defaultTopic?: string;
+  compact?: boolean;
+}
+
+const QUICK_TOPICS = [
+  '입술필러 (볼륨 · 인중 비율 맞춤)',
+  '힐로웨이브 (진피 수분 · 탄력 리모델링)',
+  '래디어스 전문 (콜라겐 · 윤곽 지지)',
+  '울쎄라 리프팅 (SMAS 근막 타이트닝)',
+];
+
+export function SmsQuickComposer({
+  defaultTopic = QUICK_TOPICS[0],
+  compact = false,
+}: SmsQuickComposerProps) {
+  const [nickname, setNickname] = useState('');
+  const [userPhone, setUserPhone] = useState('');
+  const [topic, setTopic] = useState(defaultTopic);
+  const [extraNote, setExtraNote] = useState('');
+  const [error, setError] = useState('');
+  const [copiedText, setCopiedText] = useState(false);
+
+  const cleanNick = nickname.trim() || '(닉네임)';
+  const cleanPhone = userPhone.trim() || '(연락처)';
+
+  const smsBody = [
+    `[${CLINIC_INFO.name} 빠른 문자상담]`,
+    `닉네임: ${cleanNick}`,
+    `연락처: ${cleanPhone}`,
+    `관심분야: ${topic}`,
+    extraNote.trim() ? `메모: ${extraNote.trim()}` : '원장님 영상 분석 보고 1:1 상담 문의드립니다.',
+  ].join('\n');
+
+  const isValidInput = () => {
+    const nick = nickname.trim();
+    const digits = userPhone.replace(/\D/g, '');
+    if (nick.length < 1) {
+      setError('닉네임(또는 성함)을 입력해 주세요.');
+      return false;
+    }
+    if (digits.length < 9 || digits.length > 11) {
+      setError('회신받으실 휴대폰 번호(숫자 10~11자리)를 입력해 주세요.');
+      return false;
+    }
+    setError('');
+    return true;
+  };
+
+  const handleOpenSmsApp = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!isValidInput()) {
+      e.preventDefault();
+    }
+  };
+
+  const handleCopyMessage = async () => {
+    if (!isValidInput()) return;
+    try {
+      await navigator.clipboard.writeText(
+        `받는 번호: ${CLINIC_INFO.smsPhone}\n\n${smsBody}`
+      );
+      setCopiedText(true);
+      setTimeout(() => setCopiedText(false), 2400);
+    } catch {
+      setCopiedText(true);
+      setTimeout(() => setCopiedText(false), 2400);
+    }
+  };
+
+  const smsHref = `sms:${CLINIC_INFO.smsPhoneDigits}?body=${encodeURIComponent(smsBody)}`;
+
+  return (
+    <div id="sms-consultation" className="space-y-4">
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E0D8]">
+        <div>
+          <p className="text-xs font-medium text-[#7C634B]">모바일 즉시 연결</p>
+          <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#1C1B19]">
+            휴대폰 문자 바로 상담
+          </h3>
+        </div>
+        <div className="text-right">
+          <p className="text-[11px] text-[#5C5750]">전용 상담번호</p>
+          <p className="text-sm font-mono tabular-nums font-semibold text-[#1C1B19]">
+            {CLINIC_INFO.smsPhone}
+          </p>
+        </div>
+      </div>
+
+      {/* Topic Selector */}
+      <div>
+        <p className="text-xs font-medium text-[#5C5750] mb-2">상담 주제 선택</p>
+        <div className="flex flex-wrap gap-1.5">
+          {QUICK_TOPICS.map((item) => {
+            const active = topic === item;
+            return (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setTopic(item)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                  active
+                    ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19]'
+                    : 'bg-[#FAF9F6] text-[#5C5750] border-[#E5E0D8] hover:text-[#1C1B19]'
+                }`}
+              >
+                {item}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 2 Required Fields: Nickname + Phone */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label
+            htmlFor="sms-nickname"
+            className="block text-xs font-semibold text-[#1C1B19] mb-1"
+          >
+            닉네임 *
+          </label>
+          <input
+            id="sms-nickname"
+            type="text"
+            value={nickname}
+            onChange={(e) => {
+              setNickname(e.target.value);
+              if (error) setError('');
+            }}
+            placeholder="예: 청담수지"
+            className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#7C634B]"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="sms-phone"
+            className="block text-xs font-semibold text-[#1C1B19] mb-1"
+          >
+            휴대폰 번호 *
+          </label>
+          <input
+            id="sms-phone"
+            type="tel"
+            value={userPhone}
+            onChange={(e) => {
+              setUserPhone(e.target.value);
+              if (error) setError('');
+            }}
+            placeholder="010-0000-0000"
+            className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#7C634B] font-mono tabular-nums"
+          />
+        </div>
+      </div>
+
+      {!compact && (
+        <div>
+          <label
+            htmlFor="sms-note"
+            className="block text-xs font-semibold text-[#1C1B19] mb-1"
+          >
+            추가 문의 내용 (선택)
+          </label>
+          <input
+            id="sms-note"
+            type="text"
+            value={extraNote}
+            onChange={(e) => setExtraNote(e.target.value)}
+            placeholder="예: 화요일 야간진료 가능 시간 문의"
+            className="w-full px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#7C634B]"
+          />
+        </div>
+      )}
+
+      {error && (
+        <div
+          role="alert"
+          className="p-2.5 rounded-lg bg-[#FDF2F2] border border-[#E8C5C5] text-xs text-[#8B3A3A]"
+        >
+          {error}
+        </div>
+      )}
+
+      {/* Phone SMS Window Preview */}
+      <div className="rounded-xl border border-[#E5E0D8] bg-[#F6F4EF] overflow-hidden">
+        <div className="px-3.5 py-2 bg-[#EAE5DC] flex items-center justify-between text-[11px] text-[#5C5750]">
+          <span className="inline-flex items-center gap-1.5 font-medium text-[#1C1B19]">
+            <MessageSquare className="w-3.5 h-3.5 text-[#7C634B]" />
+            <span>휴대폰 문자 메시지 미리보기</span>
+          </span>
+          <span className="font-mono tabular-nums">받는사람 {CLINIC_INFO.smsPhone}</span>
+        </div>
+        <div className="p-3.5">
+          <div className="ml-auto max-w-[92%] rounded-2xl rounded-tr-xs bg-[#1C1B19] text-[#FAF9F6] px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line font-sans">
+            {smsBody}
+          </div>
+        </div>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <a
+          href={smsHref}
+          onClick={handleOpenSmsApp}
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold text-[#FAF9F6] bg-[#7C634B] hover:bg-[#5F4A37] rounded-lg transition-colors min-h-[44px] whitespace-nowrap"
+        >
+          <Send className="w-4 h-4 shrink-0" />
+          <span>{CLINIC_INFO.smsPhone} 문자 보내기</span>
+        </a>
+        <button
+          type="button"
+          onClick={handleCopyMessage}
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium text-[#1C1B19] bg-[#FFFFFF] border border-[#E5E0D8] hover:bg-[#F2EFE9] rounded-lg transition-colors cursor-pointer min-h-[44px] whitespace-nowrap"
+        >
+          {copiedText ? (
+            <>
+              <Check className="w-4 h-4 text-[#7C634B] shrink-0" />
+              <span>번호·문자 복사 완료</span>
+            </>
+          ) : (
+            <>
+              <Copy className="w-4 h-4 shrink-0" />
+              <span>PC용 문자내용 복사</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      <p className="text-[11px] leading-relaxed text-[#5C5750]">
+        모바일에서는 &apos;문자 보내기&apos; 클릭 시 휴대폰 문자 앱({CLINIC_INFO.smsPhone})으로 닉네임·연락처가 자동 입력되어 열립니다. PC에서는 내용을 복사해 문자로 전송하실 수 있습니다.
+      </p>
+    </div>
+  );
+}

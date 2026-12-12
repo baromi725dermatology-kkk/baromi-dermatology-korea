@@ -23,7 +23,7 @@ export function TreatmentSection({onOpenBooking}: TreatmentSectionProps) {
               시그니처 진료 프로그램
             </p>
             <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#1C1B19]">
-              바로미의원 핵심 클리닉 안내
+              바로미 피부과의원 핵심 클리닉 안내
             </h2>
           </div>
 

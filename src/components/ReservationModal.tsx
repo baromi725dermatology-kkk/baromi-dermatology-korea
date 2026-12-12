@@ -1,6 +1,10 @@
-import {FormEvent, useEffect, useState} from 'react';
-import {CheckCircle2, X} from 'lucide-react';
-import {CLINIC_INFO, TREATMENTS} from '../data/clinicData';
+import {useEffect, useState} from 'react';
+import {CheckCircle2, ExternalLink, Send, X} from 'lucide-react';
+import {
+  buildGoogleFormUrl,
+  CLINIC_INFO,
+  CONSULTATION_TOPIC_OPTIONS,
+} from '../data/clinicData';
 
 interface ReservationModalProps {
   isOpen: boolean;
@@ -13,18 +17,15 @@ export function ReservationModal({
   presetTreatment,
   onClose,
 }: ReservationModalProps) {
-  const [name, setName] = useState('');
+  const [nickname, setNickname] = useState('');
   const [phone, setPhone] = useState('');
-  const [treatment, setTreatment] = useState(presetTreatment || TREATMENTS[0].name);
-  const [preferredDate, setPreferredDate] = useState('');
-  const [preferredTime, setPreferredTime] = useState('오전 (10:30 - 12:30)');
+  const [email, setEmail] = useState('');
+  const [topic, setTopic] = useState(presetTreatment || '');
   const [errorMsg, setErrorMsg] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [launchedUrl, setLaunchedUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    if (presetTreatment) {
-      setTreatment(presetTreatment);
-    }
+    setTopic(presetTreatment || '');
   }, [presetTreatment]);
 
   useEffect(() => {
@@ -38,38 +39,43 @@ export function ReservationModal({
 
   if (!isOpen) return null;
 
-  const isClosedDay = (dateStr: string) => {
-    if (!dateStr) return false;
-    const day = new Date(dateStr).getDay();
-    return day === 0 || day === 3;
-  };
+  const liveGoogleFormUrl = buildGoogleFormUrl({
+    nickname,
+    phone,
+    email,
+    topic,
+  });
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  const handleLaunchClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     setErrorMsg('');
-
-    const cleanName = name.trim();
+    const cleanNick = nickname.trim();
     const digits = phone.replace(/\D/g, '');
-    if (cleanName.length < 2) {
-      setErrorMsg('성함을 2자 이상 입력해 주세요.');
+    if (cleanNick.length < 1) {
+      e.preventDefault();
+      setErrorMsg('이름 또는 닉네임을 입력해 주세요.');
       return;
     }
     if (digits.length < 9 || digits.length > 11) {
-      setErrorMsg('올바른 휴대폰 번호를 입력해 주세요.');
+      e.preventDefault();
+      setErrorMsg('연락 가능한 휴대폰 번호(숫자 9~11자리)를 입력해 주세요.');
       return;
     }
-    if (preferredDate && isClosedDay(preferredDate)) {
-      setErrorMsg('수요일과 일요일은 정기 휴진입니다. 다른 날짜를 선택해 주세요.');
-      return;
-    }
-    setSubmitted(true);
+    setLaunchedUrl(liveGoogleFormUrl);
   };
 
   const resetAndClose = () => {
-    setSubmitted(false);
+    setLaunchedUrl(null);
     setErrorMsg('');
     onClose();
   };
+
+  const smsHref = `sms:${CLINIC_INFO.smsPhoneDigits}?body=${encodeURIComponent(
+    `[${CLINIC_INFO.name} 빠른 상담]\n닉네임: ${nickname.trim()}\n연락처: ${phone.trim()}\n상담내용: ${topic || '선택 안함 (일반 상담)'}`
+  )}`;
+
+  const hasPresetInOptions = CONSULTATION_TOPIC_OPTIONS.some(
+    (opt) => opt.value === presetTreatment
+  );
 
   return (
     <div
@@ -85,9 +91,9 @@ export function ReservationModal({
       >
         <div className="flex items-center justify-between px-6 py-4 bg-[#FAF9F6] border-b border-[#E5E0D8]">
           <div>
-            <p className="text-[11px] font-medium text-[#7C634B]">바로미의원 청담</p>
+            <p className="text-[11px] font-medium text-[#7C634B]">바로미 피부과의원 청담</p>
             <h2 id="reservation-modal-title" className="font-serif text-xl font-semibold text-[#1C1B19]">
-              1:1 맞춤 진료 예약
+              1:1 맞춤 상담 · 구글폼 연결
             </h2>
           </div>
           <button
@@ -101,28 +107,73 @@ export function ReservationModal({
         </div>
 
         <div className="p-6">
-          {submitted ? (
-            <div className="py-6 text-center space-y-4">
-              <CheckCircle2 className="w-11 h-11 text-[#7C634B] mx-auto" />
-              <h3 className="font-serif text-xl font-semibold text-[#1C1B19]">
-                예약 신청이 완료되었습니다
-              </h3>
-              <p className="text-sm text-[#5C5750] leading-relaxed">
-                <strong className="text-[#1C1B19]">{name}</strong>님의{' '}
-                <strong className="text-[#1C1B19]">{treatment}</strong> 상담 요청이 접수되었습니다.
-                <br />
-                빠른 확정 안내를 원하시면 {CLINIC_INFO.phone}으로 전화 문의도 가능합니다.
-              </p>
-              <button
-                type="button"
-                onClick={resetAndClose}
-                className="px-6 py-2.5 text-sm font-medium text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] rounded-lg cursor-pointer"
+          {launchedUrl ? (
+            <div className="py-4 space-y-4">
+              <div className="text-center space-y-2">
+                <CheckCircle2 className="w-11 h-11 text-[#7C634B] mx-auto" />
+                <h3 className="font-serif text-xl font-semibold text-[#1C1B19]">
+                  구글폼 창이 열렸습니다
+                </h3>
+                <p className="text-sm text-[#5C5750] leading-relaxed">
+                  열린 구글폼에서 입력된 정보를 확인하시고 최종{' '}
+                  <strong className="text-[#1C1B19]">[제출]</strong> 버튼을 눌러주시면 바로 접수됩니다.
+                </p>
+              </div>
+
+              <dl className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E5E0D8] space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-[#5C5750]">이름 · 닉네임</dt>
+                  <dd className="font-semibold text-[#1C1B19]">{nickname}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-[#5C5750]">휴대폰 번호</dt>
+                  <dd className="font-mono tabular-nums font-semibold text-[#1C1B19]">
+                    {phone}
+                  </dd>
+                </div>
+                {email.trim() && (
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-[#5C5750]">이메일</dt>
+                    <dd className="font-mono text-[#1C1B19]">{email}</dd>
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-[#5C5750]">상담내용</dt>
+                  <dd className="font-medium text-[#C21875]">
+                    {topic || '선택 안함 (일반 상담)'}
+                  </dd>
+                </div>
+              </dl>
+
+              <a
+                href={launchedUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] rounded-lg transition-colors"
               >
-                확인
-              </button>
+                <span>구글폼 다시 열기</span>
+                <ExternalLink className="w-4 h-4" />
+              </a>
+
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                <a
+                  href={smsHref}
+                  className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#FAF9F6] bg-[#7C634B] hover:bg-[#5F4A37] rounded-lg transition-colors"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>{CLINIC_INFO.smsPhone} 문자로 전송</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={resetAndClose}
+                  className="w-full sm:w-auto px-5 py-2.5 text-sm font-medium text-[#1C1B19] border border-[#E5E0D8] hover:bg-[#F2EFE9] rounded-lg cursor-pointer"
+                >
+                  닫기
+                </button>
+              </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <div className="space-y-4">
               {errorMsg && (
                 <div
                   role="alert"
@@ -132,37 +183,21 @@ export function ReservationModal({
                 </div>
               )}
 
-              <div>
-                <label
-                  htmlFor="modal-treatment"
-                  className="block text-xs font-semibold text-[#1C1B19] mb-1.5"
-                >
-                  선택 시술 · 프로토콜
-                </label>
-                <input
-                  id="modal-treatment"
-                  type="text"
-                  value={treatment}
-                  onChange={(e) => setTreatment(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#7C634B]"
-                />
-              </div>
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label
-                    htmlFor="modal-name"
+                    htmlFor="modal-nickname"
                     className="block text-xs font-semibold text-[#1C1B19] mb-1.5"
                   >
-                    성함 *
+                    이름 또는 닉네임 *
                   </label>
                   <input
-                    id="modal-name"
+                    id="modal-nickname"
                     type="text"
                     required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="성함 입력"
+                    value={nickname}
+                    onChange={(e) => setNickname(e.target.value)}
+                    placeholder="예: 청담수지"
                     className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#7C634B]"
                   />
                 </div>
@@ -171,7 +206,7 @@ export function ReservationModal({
                     htmlFor="modal-phone"
                     className="block text-xs font-semibold text-[#1C1B19] mb-1.5"
                   >
-                    연락처 *
+                    휴대폰 번호 *
                   </label>
                   <input
                     id="modal-phone"
@@ -185,51 +220,63 @@ export function ReservationModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label
-                    htmlFor="modal-date"
-                    className="block text-xs font-semibold text-[#1C1B19] mb-1.5"
-                  >
-                    희망 날짜 (수·일 휴진)
-                  </label>
-                  <input
-                    id="modal-date"
-                    type="date"
-                    value={preferredDate}
-                    onChange={(e) => setPreferredDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#7C634B] font-mono tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="modal-time"
-                    className="block text-xs font-semibold text-[#1C1B19] mb-1.5"
-                  >
-                    희망 시간대
-                  </label>
-                  <select
-                    id="modal-time"
-                    value={preferredTime}
-                    onChange={(e) => setPreferredTime(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#7C634B]"
-                  >
-                    <option value="오전 (10:30 - 12:30)">오전 (10:30 - 12:30)</option>
-                    <option value="오후 (13:30 - 16:30)">오후 (13:30 - 16:30)</option>
-                    <option value="늦은 오후 (16:30 - 19:00)">늦은 오후 (16:30 - 19:00)</option>
-                    <option value="화요일 야간 (19:00 - 21:00)">화요일 야간 (19:00 - 21:00)</option>
-                    <option value="토요일 (10:00 - 15:00)">토요일 (10:00 - 15:00)</option>
-                  </select>
-                </div>
+              <div>
+                <label
+                  htmlFor="modal-topic"
+                  className="block text-xs font-semibold text-[#1C1B19] mb-1.5"
+                >
+                  상담내용 선택 <span className="font-normal text-[#5C5750]">(선택사항 · 미선택 가능)</span>
+                </label>
+                <select
+                  id="modal-topic"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#7C634B]"
+                >
+                  <option value="">선택 안함 (일반 상담으로 바로 발송)</option>
+                  {presetTreatment && !hasPresetInOptions && (
+                    <option value={presetTreatment}>{presetTreatment}</option>
+                  )}
+                  {CONSULTATION_TOPIC_OPTIONS.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              <button
-                type="submit"
-                className="w-full py-3.5 px-6 text-sm font-medium text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] rounded-lg transition-colors cursor-pointer min-h-[44px]"
+              <div>
+                <label
+                  htmlFor="modal-email"
+                  className="block text-xs font-semibold text-[#1C1B19] mb-1.5"
+                >
+                  이메일 <span className="font-normal text-[#5C5750]">(해외 거주 시 선택 입력)</span>
+                </label>
+                <input
+                  id="modal-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#7C634B]"
+                />
+              </div>
+
+              <a
+                href={liveGoogleFormUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={handleLaunchClick}
+                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 text-sm font-medium text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] rounded-lg transition-colors min-h-[44px]"
               >
-                예약 신청 완료하기
-              </button>
-            </form>
+                <span>구글폼 열고 상담 내용 발송하기</span>
+                <ExternalLink className="w-4 h-4" />
+              </a>
+
+              <p className="text-[11px] text-[#5C5750] leading-relaxed">
+                입력하신 닉네임·전화번호·상담내용이 채워진 구글폼 새 창이 열리며, 구글폼에서 [제출] 버튼을 누르면 접수가 완료됩니다.
+              </p>
+            </div>
           )}
         </div>
       </div>

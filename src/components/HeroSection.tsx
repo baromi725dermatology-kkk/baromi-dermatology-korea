@@ -73,8 +73,8 @@ export function HeroSection({onOpenBooking}: HeroSectionProps) {
             <div className="relative h-[300px] sm:h-[420px] lg:h-full lg:min-h-[480px] rounded-2xl overflow-hidden border border-[#E5E0D8] bg-[#EBE6DD]">
               <ClinicImage
                 src={CLINIC_IMAGES.heroInterior}
-                alt="청담 바로미의원 트래버틴 라운지 및 리셉션 전경"
-                fallbackTitle="청담 바로미의원 라운지"
+                alt="청담 바로미 피부과의원 트래버틴 라운지 및 리셉션 전경"
+                fallbackTitle="청담 바로미 피부과의원 라운지"
                 priority
                 className="w-full h-full object-cover"
               />

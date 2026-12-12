@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Clock,
   MapPin,
+  MessageSquare,
   MessageSquareText,
   Phone,
   Sparkles,
@@ -56,7 +57,9 @@ export function FloatingSidebar({onOpenBooking}: FloatingSidebarProps) {
         {showHoursPopover && !collapsed && (
           <div className="mb-1 w-72 bg-[#FFFFFF] border border-[#E5E0D8] rounded-xl shadow-lg p-4 text-left">
             <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#E5E0D8]">
-              <span className="text-sm font-semibold text-[#1C1B19]">바로미의원 진료시간</span>
+              <span className="text-sm font-semibold text-[#1C1B19]">
+                바로미 피부과의원 진료시간
+              </span>
               <button
                 type="button"
                 onClick={() => setShowHoursPopover(false)}
@@ -107,13 +110,32 @@ export function FloatingSidebar({onOpenBooking}: FloatingSidebarProps) {
           <div className="flex flex-col divide-y divide-[#E5E0D8]">
             <button
               type="button"
+              onClick={() => scrollToSection('sms-consultation')}
+              title={`휴대폰 문자상담 (${CLINIC_INFO.smsPhone})`}
+              className="group flex items-center gap-3 px-3.5 py-3 text-left hover:bg-[#F2EFE9] transition-colors cursor-pointer"
+            >
+              <MessageSquare className="w-4 h-4 text-[#7C634B] shrink-0" />
+              {!collapsed && (
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[#1C1B19] whitespace-nowrap">
+                    문자상담
+                  </div>
+                  <div className="text-[11px] font-mono tabular-nums text-[#7C634B]">
+                    {CLINIC_INFO.smsPhone}
+                  </div>
+                </div>
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={() => onOpenBooking()}
               title="빠른 진료예약"
               className="group flex items-center gap-3 px-3.5 py-3 text-left hover:bg-[#F2EFE9] transition-colors cursor-pointer"
             >
-              <CalendarCheck className="w-4 h-4 text-[#7C634B] shrink-0" />
+              <CalendarCheck className="w-4 h-4 text-[#1C1B19] shrink-0" />
               {!collapsed && (
-                <span className="text-xs font-semibold text-[#1C1B19] whitespace-nowrap">
+                <span className="text-xs font-medium text-[#1C1B19] whitespace-nowrap">
                   빠른예약
                 </span>
               )}
@@ -199,7 +221,15 @@ export function FloatingSidebar({onOpenBooking}: FloatingSidebarProps) {
       {/* Mobile Compact Floating Action Cluster (< lg, stays strictly < 15% mobile viewport height) */}
       <div className="lg:hidden fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2">
         {mobileExpanded && (
-          <div className="bg-[#FFFFFF] border border-[#E5E0D8] rounded-xl shadow-xl p-2 flex flex-col gap-1 min-w-[168px]">
+          <div className="bg-[#FFFFFF] border border-[#E5E0D8] rounded-xl shadow-xl p-2 flex flex-col gap-1 min-w-[205px]">
+            <button
+              type="button"
+              onClick={() => scrollToSection('sms-consultation')}
+              className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold text-[#7C634B] hover:bg-[#F2EFE9] rounded-lg cursor-pointer"
+            >
+              <MessageSquare className="w-4 h-4 text-[#7C634B]" />
+              <span>문자상담 ({CLINIC_INFO.smsPhone})</span>
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -208,7 +238,7 @@ export function FloatingSidebar({onOpenBooking}: FloatingSidebarProps) {
               }}
               className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold text-[#1C1B19] hover:bg-[#F2EFE9] rounded-lg cursor-pointer"
             >
-              <CalendarCheck className="w-4 h-4 text-[#7C634B]" />
+              <CalendarCheck className="w-4 h-4 text-[#1C1B19]" />
               <span>빠른 진료예약</span>
             </button>
             <a
@@ -217,16 +247,8 @@ export function FloatingSidebar({onOpenBooking}: FloatingSidebarProps) {
               className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-[#1C1B19] hover:bg-[#F2EFE9] rounded-lg"
             >
               <Phone className="w-4 h-4 text-[#1C1B19]" />
-              <span>전화연결 (02-543-4041)</span>
+              <span>전화연결 ({CLINIC_INFO.phone})</span>
             </a>
-            <button
-              type="button"
-              onClick={() => scrollToSection('matcher')}
-              className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-[#1C1B19] hover:bg-[#F2EFE9] rounded-lg cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-[#1C1B19]" />
-              <span>고민별 맞춤시술</span>
-            </button>
             <button
               type="button"
               onClick={() => scrollToSection('location')}

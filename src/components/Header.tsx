@@ -6,8 +6,8 @@ interface HeaderProps {
 }
 
 const NAV_LINKS = [
+  {href: '#video-analysis', label: '영상분석'},
   {href: '#treatments', label: '시술안내'},
-  {href: '#matcher', label: '맞춤진단'},
   {href: '#equipment', label: '보유장비'},
   {href: '#director', label: '의료진·공간'},
   {href: '#location', label: '오시는길'},
@@ -22,9 +22,9 @@ export function Header({onOpenBooking}: HeaderProps) {
         {/* Zone 1: Single clean wordmark */}
         <a
           href="#top"
-          className="font-serif text-xl sm:text-[22px] font-semibold tracking-tight text-[#1C1B19] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7C634B]"
+          className="font-serif text-lg sm:text-[21px] font-semibold tracking-tight text-[#1C1B19] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7C634B]"
         >
-          바로미의원
+          바로미 피부과의원
         </a>
 
         {/* Zone 2: 5 concise single-line navigation links */}

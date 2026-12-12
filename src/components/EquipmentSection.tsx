@@ -70,7 +70,7 @@ export function EquipmentSection() {
             <div className="h-[300px] sm:h-[400px] lg:h-full lg:min-h-[460px] rounded-2xl overflow-hidden border border-[#E5E0D8] bg-[#EBE6DD] relative">
               <ClinicImage
                 src={activeDevice.image}
-                alt={`${activeDevice.name} 바로미의원 실제 시술실 장비 전경`}
+                alt={`${activeDevice.name} 바로미 피부과의원 실제 시술실 장비 전경`}
                 fallbackTitle={activeDevice.name}
                 className="w-full h-full object-cover"
               />

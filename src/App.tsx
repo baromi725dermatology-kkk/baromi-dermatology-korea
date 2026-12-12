@@ -9,6 +9,7 @@ import {HeroSection} from './components/HeroSection';
 import {ReservationModal} from './components/ReservationModal';
 import {SkinMatcherSection} from './components/SkinMatcherSection';
 import {TreatmentSection} from './components/TreatmentSection';
+import {VideoAnalysisSection} from './components/VideoAnalysisSection';
 
 export default function App() {
   const [bookingOpen, setBookingOpen] = useState(false);
@@ -25,6 +26,7 @@ export default function App() {
 
       <main className="flex-1">
         <HeroSection onOpenBooking={handleOpenBooking} />
+        <VideoAnalysisSection onOpenBooking={handleOpenBooking} />
         <TreatmentSection onOpenBooking={handleOpenBooking} />
         <SkinMatcherSection onOpenBooking={handleOpenBooking} />
         <EquipmentSection />

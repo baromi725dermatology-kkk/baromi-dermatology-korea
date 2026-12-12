@@ -27,7 +27,7 @@ export function ClinicImage({
       >
         <Building2 className="w-8 h-8 mb-2 text-[#7C634B]" strokeWidth={1.5} />
         <p className="text-sm font-medium text-[#1C1B19]">{fallbackTitle || alt}</p>
-        <p className="text-xs mt-1 text-[#5C5750]">바로미의원 청담 클리닉</p>
+        <p className="text-xs mt-1 text-[#5C5750]">바로미 피부과의원 청담 클리닉</p>
       </div>
     );
   }
