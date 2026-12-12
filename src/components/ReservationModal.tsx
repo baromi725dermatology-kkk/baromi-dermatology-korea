@@ -52,23 +52,23 @@ export function ReservationModal({
     topic,
   });
 
-  const validateContactInputs = () => {
+  const validateEnteredContact = () => {
     setErrorMsg('');
-    const cleanNick = nickname.trim();
-    const digits = phone.replace(/\D/g, '');
-    if (cleanNick.length < 1) {
-      setErrorMsg('이름 또는 닉네임을 입력해 주세요.');
-      return false;
-    }
-    if (digits.length < 8 || digits.length > 15) {
-      setErrorMsg('연락 가능한 휴대폰 번호(국가번호 포함 숫자 8~15자리)를 입력해 주세요.');
-      return false;
+    const trimmedPhone = phone.trim();
+    if (trimmedPhone.length > 0) {
+      const digits = trimmedPhone.replace(/\D/g, '');
+      if (digits.length < 8 || digits.length > 15) {
+        setErrorMsg(
+          '휴대폰 번호를 입력하셨다면 숫자 8~15자리로 확인해 주세요. (비워두시면 열린 폼·문자에서 직접 입력하실 수 있습니다.)'
+        );
+        return false;
+      }
     }
     return true;
   };
 
   const handleLaunchClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!validateContactInputs()) {
+    if (!validateEnteredContact()) {
       e.preventDefault();
       return;
     }
@@ -78,7 +78,7 @@ export function ReservationModal({
   };
 
   const handleDirectSmsClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!validateContactInputs()) {
+    if (!validateEnteredContact()) {
       e.preventDefault();
     }
   };
@@ -89,9 +89,18 @@ export function ReservationModal({
     onClose();
   };
 
-  const smsHref = buildSmsUri(
-    `[${CLINIC_INFO.name} 빠른 상담]\n닉네임: ${nickname.trim()}\n연락처: ${phone.trim()}\n상담내용: ${topic || '선택 안함 (일반 상담)'}`
+  const hasAnyInput = Boolean(
+    nickname.trim() || phone.trim() || email.trim() || topic.trim()
   );
+
+  const smsLines = [`[${CLINIC_INFO.name} 빠른 상담]`];
+  if (nickname.trim()) smsLines.push(`닉네임: ${nickname.trim()}`);
+  if (phone.trim()) smsLines.push(`연락처: ${phone.trim()}`);
+  smsLines.push(`상담내용: ${topic || '선택 안함 (일반 상담)'}`);
+  if (!nickname.trim() && !phone.trim()) {
+    smsLines.push('1:1 상담 문의드립니다.');
+  }
+  const smsHref = buildSmsUri(smsLines.join('\n'));
 
   const hasPresetInOptions = CONSULTATION_TOPIC_OPTIONS.some(
     (opt) => opt.value === topic
@@ -132,38 +141,55 @@ export function ReservationModal({
               <div className="text-center space-y-2">
                 <CheckCircle2 className="w-11 h-11 text-[#7C634B] mx-auto" />
                 <h3 className="font-serif text-xl font-semibold text-[#1C1B19]">
-                  상담신청 창이 열렸습니다
+                  {hasAnyInput
+                    ? '상담신청 창이 입력 정보와 함께 열렸습니다'
+                    : '상담신청 폼 새 창이 열렸습니다'}
                 </h3>
                 <p className="text-sm text-[#5C5750] leading-relaxed">
-                  열린 상담신청 화면에서 입력된 정보를 확인하시고 최종{' '}
-                  <strong className="text-[#1C1B19]">[제출]</strong> 버튼을 눌러주시면 바로 접수됩니다.
+                  {hasAnyInput ? (
+                    <>
+                      열린 상담신청 화면에서 입력된 정보를 확인하시고 최종{' '}
+                      <strong className="text-[#1C1B19]">[제출]</strong> 버튼을 눌러주시면 바로 접수됩니다.
+                    </>
+                  ) : (
+                    <>
+                      열린 상담신청 화면에 성함·연락처·상담내용을 직접 입력하신 뒤{' '}
+                      <strong className="text-[#1C1B19]">[제출]</strong> 버튼을 눌러주시면 바로 접수됩니다.
+                    </>
+                  )}
                 </p>
               </div>
 
-              <dl className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E5E0D8] space-y-2 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[#5C5750]">이름 · 닉네임</dt>
-                  <dd className="font-semibold text-[#1C1B19]">{nickname}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[#5C5750]">휴대폰 번호</dt>
-                  <dd className="font-mono tabular-nums font-semibold text-[#1C1B19]">
-                    {phone}
-                  </dd>
-                </div>
-                {email.trim() && (
+              {hasAnyInput && (
+                <dl className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E5E0D8] space-y-2 text-xs">
+                  {nickname.trim() && (
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-[#5C5750]">이름 · 닉네임</dt>
+                      <dd className="font-semibold text-[#1C1B19]">{nickname.trim()}</dd>
+                    </div>
+                  )}
+                  {phone.trim() && (
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-[#5C5750]">휴대폰 번호</dt>
+                      <dd className="font-mono tabular-nums font-semibold text-[#1C1B19]">
+                        {phone.trim()}
+                      </dd>
+                    </div>
+                  )}
+                  {email.trim() && (
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-[#5C5750]">이메일</dt>
+                      <dd className="font-mono text-[#1C1B19]">{email.trim()}</dd>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-2">
-                    <dt className="text-[#5C5750]">이메일</dt>
-                    <dd className="font-mono text-[#1C1B19]">{email}</dd>
+                    <dt className="text-[#5C5750]">상담내용</dt>
+                    <dd className="font-medium text-[#C21875]">
+                      {topic || '선택 안함 (일반 상담)'}
+                    </dd>
                   </div>
-                )}
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[#5C5750]">상담내용</dt>
-                  <dd className="font-medium text-[#C21875]">
-                    {topic || '선택 안함 (일반 상담)'}
-                  </dd>
-                </div>
-              </dl>
+                </dl>
+              )}
 
               <a
                 href={launchedUrl}
@@ -209,14 +235,16 @@ export function ReservationModal({
                     htmlFor="modal-nickname"
                     className="block text-xs font-semibold text-[#1C1B19] mb-1.5"
                   >
-                    이름 또는 닉네임 *
+                    이름 또는 닉네임 <span className="font-normal text-[#5C5750]">(미입력 가능)</span>
                   </label>
                   <input
                     id="modal-nickname"
                     type="text"
-                    required
                     value={nickname}
-                    onChange={(e) => setNickname(e.target.value)}
+                    onChange={(e) => {
+                      setNickname(e.target.value);
+                      if (errorMsg) setErrorMsg('');
+                    }}
                     placeholder="예: 청담수지"
                     className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#7C634B]"
                   />
@@ -226,14 +254,16 @@ export function ReservationModal({
                     htmlFor="modal-phone"
                     className="block text-xs font-semibold text-[#1C1B19] mb-1.5"
                   >
-                    휴대폰 번호 *
+                    휴대폰 번호 <span className="font-normal text-[#5C5750]">(미입력 가능)</span>
                   </label>
                   <input
                     id="modal-phone"
                     type="tel"
-                    required
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      if (errorMsg) setErrorMsg('');
+                    }}
                     placeholder="010-0000-0000"
                     className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#7C634B] font-mono tabular-nums"
                   />
@@ -305,7 +335,7 @@ export function ReservationModal({
               </div>
 
               <p className="text-[11px] text-[#5C5750] leading-relaxed">
-                입력하신 닉네임·전화번호·상담내용이 채워진 상담신청 새 창이 열리며, 열린 화면에서 [제출] 버튼을 누르면 접수가 완료됩니다.
+                입력 없이 바로 버튼을 눌러 열린 창에서 작성하시거나, 미리 입력하고 누르시면 입력 내용이 자동으로 채워져 연결됩니다.
               </p>
             </div>
           )}

@@ -23,16 +23,16 @@ export function GoogleFormConsultCard({
   const [error, setError] = useState('');
   const [launchedUrl, setLaunchedUrl] = useState<string | null>(null);
 
-  const validateFields = () => {
-    const cleanNick = nickname.trim();
-    const digits = phone.replace(/\D/g, '');
-    if (cleanNick.length < 1) {
-      setError('이름 또는 닉네임을 입력해 주세요.');
-      return false;
-    }
-    if (digits.length < 8 || digits.length > 15) {
-      setError('연락 가능한 휴대폰 번호(국가번호 포함 숫자 8~15자리)를 입력해 주세요.');
-      return false;
+  const validateEnteredFields = () => {
+    const trimmedPhone = phone.trim();
+    if (trimmedPhone.length > 0) {
+      const digits = trimmedPhone.replace(/\D/g, '');
+      if (digits.length < 8 || digits.length > 15) {
+        setError(
+          '휴대폰 번호를 입력하셨다면 숫자 8~15자리로 확인해 주세요. (비워두시면 열린 폼에서 직접 작성하실 수 있습니다.)'
+        );
+        return false;
+      }
     }
     setError('');
     return true;
@@ -46,7 +46,7 @@ export function GoogleFormConsultCard({
   });
 
   const handleDirectLaunchClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!validateFields()) {
+    if (!validateEnteredFields()) {
       e.preventDefault();
       return;
     }
@@ -55,10 +55,16 @@ export function GoogleFormConsultCard({
     }, 80);
   };
 
+  const hasAnyInput = Boolean(
+    nickname.trim() || phone.trim() || email.trim() || selectedTopic.trim()
+  );
+
   if (launchedUrl) {
-    const smsFallbackHref = buildSmsUri(
-      `[${CLINIC_INFO.name} 상담요청]\n닉네임: ${nickname.trim()}\n연락처: ${phone.trim()}\n상담내용: ${selectedTopic || '선택 안함 (일반 상담)'}`
-    );
+    const smsLines = [`[${CLINIC_INFO.name} 상담요청]`];
+    if (nickname.trim()) smsLines.push(`닉네임: ${nickname.trim()}`);
+    if (phone.trim()) smsLines.push(`연락처: ${phone.trim()}`);
+    smsLines.push(`상담내용: ${selectedTopic || '선택 안함 (일반 상담)'}`);
+    const smsFallbackHref = buildSmsUri(smsLines.join('\n'));
 
     return (
       <div className="space-y-4 py-2">
@@ -66,39 +72,56 @@ export function GoogleFormConsultCard({
           <CheckCircle2 className="w-5 h-5 text-[#7C634B] shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-semibold text-[#1C1B19]">
-              상담신청 창이 입력 데이터와 함께 열렸습니다
+              {hasAnyInput
+                ? '상담신청 창이 입력 데이터와 함께 열렸습니다'
+                : '상담신청 폼 새 창이 열렸습니다'}
             </p>
             <p className="mt-1 text-xs text-[#5C5750] leading-relaxed">
-              열린 상담신청 화면에서 입력된 내용을 확인하신 뒤 마지막{' '}
-              <strong className="text-[#1C1B19]">[제출]</strong> 버튼을 눌러주시면 접수가 완료됩니다.
+              {hasAnyInput ? (
+                <>
+                  열린 상담신청 화면에서 입력된 내용을 확인하신 뒤 마지막{' '}
+                  <strong className="text-[#1C1B19]">[제출]</strong> 버튼을 눌러주시면 접수가 완료됩니다.
+                </>
+              ) : (
+                <>
+                  열린 상담신청 화면에 성함·연락처·상담내용을 바로 입력하신 뒤{' '}
+                  <strong className="text-[#1C1B19]">[제출]</strong> 버튼을 눌러주세요.
+                </>
+              )}
             </p>
           </div>
         </div>
 
-        <dl className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E0D8] space-y-2 text-xs">
-          <div className="flex items-center justify-between gap-2">
-            <dt className="text-[#5C5750]">이름 · 닉네임</dt>
-            <dd className="font-semibold text-[#1C1B19]">{nickname.trim()}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <dt className="text-[#5C5750]">휴대폰 번호</dt>
-            <dd className="font-mono tabular-nums font-semibold text-[#1C1B19]">
-              {phone.trim()}
-            </dd>
-          </div>
-          {email.trim() && (
+        {hasAnyInput && (
+          <dl className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E0D8] space-y-2 text-xs">
+            {nickname.trim() && (
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-[#5C5750]">이름 · 닉네임</dt>
+                <dd className="font-semibold text-[#1C1B19]">{nickname.trim()}</dd>
+              </div>
+            )}
+            {phone.trim() && (
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-[#5C5750]">휴대폰 번호</dt>
+                <dd className="font-mono tabular-nums font-semibold text-[#1C1B19]">
+                  {phone.trim()}
+                </dd>
+              </div>
+            )}
+            {email.trim() && (
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-[#5C5750]">이메일</dt>
+                <dd className="font-mono text-[#1C1B19]">{email.trim()}</dd>
+              </div>
+            )}
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-[#5C5750]">이메일</dt>
-              <dd className="font-mono text-[#1C1B19]">{email.trim()}</dd>
+              <dt className="text-[#5C5750]">상담내용</dt>
+              <dd className="font-medium text-[#C21875]">
+                {selectedTopic || '선택 안함 (일반 상담)'}
+              </dd>
             </div>
-          )}
-          <div className="flex items-center justify-between gap-2">
-            <dt className="text-[#5C5750]">상담내용</dt>
-            <dd className="font-medium text-[#C21875]">
-              {selectedTopic || '선택 안함 (일반 상담)'}
-            </dd>
-          </div>
-        </dl>
+          </dl>
+        )}
 
         <a
           href={launchedUrl}
@@ -123,7 +146,7 @@ export function GoogleFormConsultCard({
             onClick={() => setLaunchedUrl(null)}
             className="py-2.5 px-3 text-xs font-medium text-[#1C1B19] border border-[#E5E0D8] hover:bg-[#F2EFE9] rounded-lg transition-colors cursor-pointer"
           >
-            내용 수정하기
+            입력 화면으로 돌아가기
           </button>
         </div>
       </div>
@@ -138,7 +161,7 @@ export function GoogleFormConsultCard({
           간편 상담 접수하기
         </h3>
         <p className="mt-1 text-xs text-[#5C5750]">
-          이름(닉네임)과 휴대폰 번호만 입력하면 상담내용을 선택하지 않아도 상담신청하기로 바로 연결됩니다.
+          입력 없이 바로 버튼을 눌러 열린 폼에서 작성하시거나, 아래에 먼저 입력하시면 정보가 자동으로 채워져 연결됩니다.
         </p>
       </div>
 
@@ -157,12 +180,11 @@ export function GoogleFormConsultCard({
             htmlFor={`${idPrefix}-nickname`}
             className="block text-xs font-semibold text-[#1C1B19] mb-1"
           >
-            이름 또는 닉네임 *
+            이름 또는 닉네임 <span className="font-normal text-[#5C5750]">(미입력 시 폼에서 작성)</span>
           </label>
           <input
             id={`${idPrefix}-nickname`}
             type="text"
-            required
             value={nickname}
             onChange={(e) => {
               setNickname(e.target.value);
@@ -178,12 +200,11 @@ export function GoogleFormConsultCard({
             htmlFor={`${idPrefix}-phone`}
             className="block text-xs font-semibold text-[#1C1B19] mb-1"
           >
-            휴대폰 번호 *
+            휴대폰 번호 <span className="font-normal text-[#5C5750]">(미입력 시 폼에서 작성)</span>
           </label>
           <input
             id={`${idPrefix}-phone`}
             type="tel"
-            required
             value={phone}
             onChange={(e) => {
               setPhone(e.target.value);
@@ -248,7 +269,7 @@ export function GoogleFormConsultCard({
       </a>
 
       <p className="text-[11px] leading-relaxed text-[#5C5750]">
-        버튼을 누르면 입력하신 정보가 자동으로 채워진 상담신청 새 창이 열리며, 열린 화면에서 [제출] 버튼을 누르면 바로 접수됩니다.
+        바로 누르시면 상담신청 새 창이 즉시 열리며, 위 항목을 입력하고 누르시면 입력하신 정보가 자동으로 채워진 상태로 열립니다.
       </p>
     </div>
   );

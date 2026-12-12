@@ -26,40 +26,36 @@ export function SmsQuickComposer({
   const [error, setError] = useState('');
   const [copiedText, setCopiedText] = useState(false);
 
-  const cleanNick = nickname.trim() || '(닉네임)';
-  const cleanPhone = userPhone.trim() || '(연락처)';
+  const smsLines = [`[${CLINIC_INFO.name} 빠른 문자상담]`];
+  if (nickname.trim()) smsLines.push(`닉네임: ${nickname.trim()}`);
+  if (userPhone.trim()) smsLines.push(`연락처: ${userPhone.trim()}`);
+  smsLines.push(`관심분야: ${topic}`);
+  smsLines.push(extraNote.trim() ? `메모: ${extraNote.trim()}` : '1:1 맞춤 상담 문의드립니다.');
+  const smsBody = smsLines.join('\n');
 
-  const smsBody = [
-    `[${CLINIC_INFO.name} 빠른 문자상담]`,
-    `닉네임: ${cleanNick}`,
-    `연락처: ${cleanPhone}`,
-    `관심분야: ${topic}`,
-    extraNote.trim() ? `메모: ${extraNote.trim()}` : '1:1 맞춤 상담 문의드립니다.',
-  ].join('\n');
-
-  const isValidInput = () => {
-    const nick = nickname.trim();
-    const digits = userPhone.replace(/\D/g, '');
-    if (nick.length < 1) {
-      setError('닉네임(또는 성함)을 입력해 주세요.');
-      return false;
-    }
-    if (digits.length < 8 || digits.length > 15) {
-      setError('회신받으실 휴대폰 번호(숫자 8~15자리)를 입력해 주세요.');
-      return false;
+  const isValidEnteredPhone = () => {
+    const trimmedPhone = userPhone.trim();
+    if (trimmedPhone.length > 0) {
+      const digits = trimmedPhone.replace(/\D/g, '');
+      if (digits.length < 8 || digits.length > 15) {
+        setError(
+          '휴대폰 번호를 입력하셨다면 숫자 8~15자리로 확인해 주세요. (비워두시면 문자 앱에서 바로 작성 가능합니다.)'
+        );
+        return false;
+      }
     }
     setError('');
     return true;
   };
 
   const handleOpenSmsApp = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!isValidInput()) {
+    if (!isValidEnteredPhone()) {
       e.preventDefault();
     }
   };
 
   const handleCopyMessage = async () => {
-    if (!isValidInput()) return;
+    if (!isValidEnteredPhone()) return;
     try {
       await navigator.clipboard.writeText(
         `받는 번호: ${CLINIC_INFO.smsPhone}\n\n${smsBody}`
@@ -115,14 +111,14 @@ export function SmsQuickComposer({
         </div>
       </div>
 
-      {/* 2 Required Fields: Nickname + Phone */}
+      {/* Optional Fields: Nickname + Phone */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label
             htmlFor="sms-nickname"
             className="block text-xs font-semibold text-[#1C1B19] mb-1"
           >
-            닉네임 *
+            닉네임 <span className="font-normal text-[#5C5750]">(미입력 가능)</span>
           </label>
           <input
             id="sms-nickname"
@@ -141,7 +137,7 @@ export function SmsQuickComposer({
             htmlFor="sms-phone"
             className="block text-xs font-semibold text-[#1C1B19] mb-1"
           >
-            휴대폰 번호 *
+            휴대폰 번호 <span className="font-normal text-[#5C5750]">(미입력 가능)</span>
           </label>
           <input
             id="sms-phone"
@@ -231,7 +227,7 @@ export function SmsQuickComposer({
       </div>
 
       <p className="text-[11px] leading-relaxed text-[#5C5750]">
-        모바일에서는 &apos;문자 보내기&apos; 클릭 시 휴대폰 문자 앱({CLINIC_INFO.smsPhone})으로 닉네임·연락처가 자동 입력되어 열립니다. PC에서는 내용을 복사해 문자로 전송하실 수 있습니다.
+        입력 없이 바로 &apos;문자 보내기&apos;를 눌러 휴대폰 문자 앱({CLINIC_INFO.smsPhone})에서 작성하시거나, 미리 입력한 내용을 담아 전송·복사하실 수 있습니다.
       </p>
     </div>
   );
