@@ -112,19 +112,39 @@ export function ClinicBookingModal({
 
   if (!isOpen) return null;
 
-  const activeDay =
-    upcomingDays.find((d) => d.dateKey === selectedDateKey && !d.isClosed) ?? firstOpenDay;
-
-  const handleSelectDate = (dateKey: string, slots: string[]) => {
-    setSelectedDateKey(dateKey);
-    if (!slots.includes(selectedSlot)) {
-      setSelectedSlot(slots[0] ?? '');
-    }
-    setErrorMsg('');
-  };
-
   const getBookedCount = (dateKey: string, slot: string) =>
     slotCounts[`${dateKey}|${slot}`] ?? 0;
+
+  const isSlotFull = (dateKey: string, slot: string) =>
+    getBookedCount(dateKey, slot) >= hourlyCapacity;
+
+  const isDayFull = (day: (typeof upcomingDays)[number]) =>
+    !day.isClosed &&
+    day.slots.length > 0 &&
+    day.slots.every((slot) => isSlotFull(day.dateKey, slot));
+
+  const requestedDay =
+    upcomingDays.find((d) => d.dateKey === selectedDateKey && !d.isClosed) ?? firstOpenDay;
+
+  const activeDay = !isDayFull(requestedDay)
+    ? requestedDay
+    : upcomingDays.find((d) => !d.isClosed && !isDayFull(d)) ?? requestedDay;
+
+  const activeSelectedSlot =
+    activeDay.slots.includes(selectedSlot) && !isSlotFull(activeDay.dateKey, selectedSlot)
+      ? selectedSlot
+      : activeDay.slots.find((slot) => !isSlotFull(activeDay.dateKey, slot)) ?? '';
+
+  const handleSelectDate = (day: (typeof upcomingDays)[number]) => {
+    if (day.isClosed || isDayFull(day)) return;
+    setSelectedDateKey(day.dateKey);
+    const nextOpenSlot =
+      day.slots.includes(selectedSlot) && !isSlotFull(day.dateKey, selectedSlot)
+        ? selectedSlot
+        : day.slots.find((slot) => !isSlotFull(day.dateKey, slot)) ?? '';
+    setSelectedSlot(nextOpenSlot);
+    setErrorMsg('');
+  };
 
   const handleCapacityChange = (nextCapacity: number) => {
     const safeCapacity = Math.max(1, Math.min(50, Math.round(nextCapacity)));
@@ -145,21 +165,32 @@ export function ClinicBookingModal({
     }
   };
 
+  const handlePreviewSlotSoldOut = () => {
+    const firstSlot = activeDay.slots[0];
+    if (!firstSlot) return;
+    const slotKey = `${activeDay.dateKey}|${firstSlot}`;
+    const updated = {
+      ...slotCounts,
+      [slotKey]: hourlyCapacity,
+    };
+    setSlotCounts(updated);
+    try {
+      window.localStorage.setItem(STORAGE_SLOTS_KEY, JSON.stringify(updated));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
   const handleConfirmBooking = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
     const cleanName = patientName.trim();
     const digits = phone.replace(/\D/g, '');
-    if (!selectedSlot) {
-      setErrorMsg('예약 가능한 시간대를 선택해 주세요.');
+    if (!activeSelectedSlot || isSlotFull(activeDay.dateKey, activeSelectedSlot)) {
       return;
     }
-    const currentCount = getBookedCount(activeDay.dateKey, selectedSlot);
-    if (currentCount >= hourlyCapacity) {
-      setErrorMsg('선택하신 시간대의 예약 정원이 마감되었습니다. 다른 시간을 선택해 주세요.');
-      return;
-    }
+    const currentCount = getBookedCount(activeDay.dateKey, activeSelectedSlot);
     if (cleanName.length < 1) {
       setErrorMsg('예약자 성함을 입력해 주세요.');
       return;
@@ -169,7 +200,7 @@ export function ClinicBookingModal({
       return;
     }
 
-    const slotKey = `${activeDay.dateKey}|${selectedSlot}`;
+    const slotKey = `${activeDay.dateKey}|${activeSelectedSlot}`;
     const updatedCounts = {
       ...slotCounts,
       [slotKey]: currentCount + 1,
@@ -183,7 +214,7 @@ export function ClinicBookingModal({
 
     const calendarUrl = buildGoogleCalendarAddUrl({
       dateKey: activeDay.dateKey,
-      slotStart: selectedSlot,
+      slotStart: activeSelectedSlot,
       patientName: cleanName,
       phone: phone.trim(),
       topic,
@@ -194,7 +225,7 @@ export function ClinicBookingModal({
       bookingCode: `VR-${activeDay.dateKey.replace(/-/g, '').slice(2)}-${randomSuffix}`,
       dateKey: activeDay.dateKey,
       dateLabel: `${activeDay.monthDayLabel} (${activeDay.weekdayLabel})`,
-      slotStart: selectedSlot,
+      slotStart: activeSelectedSlot,
       patientName: cleanName,
       phone: phone.trim(),
       email: email.trim(),
@@ -378,27 +409,37 @@ export function ClinicBookingModal({
                   </div>
                   <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                     {upcomingDays.map((day) => {
-                      const isSelected = day.dateKey === activeDay.dateKey;
+                      const dayFull = isDayFull(day);
+                      const isDisabled = day.isClosed || dayFull;
+                      const isSelected = !isDisabled && day.dateKey === activeDay.dateKey;
                       return (
                         <button
                           key={day.dateKey}
                           type="button"
-                          disabled={day.isClosed}
-                          onClick={() => handleSelectDate(day.dateKey, day.slots)}
+                          disabled={isDisabled}
+                          aria-disabled={isDisabled}
+                          tabIndex={isDisabled ? -1 : 0}
+                          onClick={() => handleSelectDate(day)}
                           className={`p-2 rounded-xl border text-center transition-colors ${
-                            day.isClosed
-                              ? 'bg-[#F6F4EF] border-[#E5E0D8] text-[#A39B90] cursor-not-allowed'
-                              : isSelected
-                                ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19] cursor-pointer'
-                                : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#7C634B] cursor-pointer'
+                            dayFull
+                              ? 'bg-[#FDF7FA] border-[#C21875]/35 text-[#8A7D75] cursor-not-allowed pointer-events-none select-none'
+                              : day.isClosed
+                                ? 'bg-[#F6F4EF] border-[#E5E0D8] text-[#A39B90] cursor-not-allowed pointer-events-none select-none'
+                                : isSelected
+                                  ? 'bg-[#1C1B19] text-[#FAF9F6] border-[#1C1B19] cursor-pointer'
+                                  : 'bg-[#FAF9F6] text-[#1C1B19] border-[#E5E0D8] hover:border-[#7C634B] cursor-pointer'
                           }`}
                         >
                           <div className="text-[11px] opacity-80">{day.weekdayLabel}</div>
                           <div className="text-xs sm:text-sm font-mono tabular-nums font-semibold">
                             {day.monthDayLabel}
                           </div>
-                          <div className="mt-0.5 text-[10px]">
-                            {day.isClosed ? '휴진' : day.isNightClinic ? '야간' : '진료'}
+                          <div
+                            className={`mt-0.5 text-[10px] ${
+                              dayFull ? 'font-bold text-[#C21875]' : ''
+                            }`}
+                          >
+                            {dayFull ? '마감' : day.isClosed ? '휴진' : day.isNightClinic ? '야간' : '진료'}
                           </div>
                         </button>
                       );
@@ -426,30 +467,41 @@ export function ClinicBookingModal({
                       const booked = getBookedCount(activeDay.dateKey, slot);
                       const remaining = Math.max(0, hourlyCapacity - booked);
                       const isFull = remaining === 0;
-                      const isSelected = selectedSlot === slot;
+                      const isSelected = !isFull && activeSelectedSlot === slot;
                       return (
                         <button
                           key={slot}
                           type="button"
                           disabled={isFull}
+                          aria-disabled={isFull}
+                          tabIndex={isFull ? -1 : 0}
                           onClick={() => {
+                            if (isFull) return;
                             setSelectedSlot(slot);
                             setErrorMsg('');
                           }}
                           className={`py-2 px-2.5 rounded-lg border text-center transition-colors ${
                             isFull
-                              ? 'bg-[#F6F4EF] border-[#E5E0D8] text-[#A39B90] cursor-not-allowed'
+                              ? 'bg-[#FDF7FA] border-[#C21875]/35 text-[#8A7D75] cursor-not-allowed pointer-events-none select-none'
                               : isSelected
                                 ? 'bg-[#7C634B] text-[#FAF9F6] border-[#7C634B] cursor-pointer'
                                 : 'bg-[#FFFFFF] text-[#1C1B19] border-[#E5E0D8] hover:border-[#7C634B] cursor-pointer'
                           }`}
                         >
-                          <div className="text-xs sm:text-sm font-mono tabular-nums font-semibold">
+                          <div
+                            className={`text-xs sm:text-sm font-mono tabular-nums font-semibold ${
+                              isFull ? 'line-through decoration-[#C21875]/55' : ''
+                            }`}
+                          >
                             {slot}
                           </div>
                           <div
-                            className={`text-[10px] font-mono tabular-nums mt-0.5 ${
-                              isSelected ? 'text-[#FAF9F6]/90' : 'text-[#5C5750]'
+                            className={`mt-0.5 font-mono tabular-nums ${
+                              isFull
+                                ? 'text-[11px] font-bold text-[#C21875]'
+                                : isSelected
+                                  ? 'text-[10px] text-[#FAF9F6]/90'
+                                  : 'text-[10px] text-[#5C5750]'
                             }`}
                           >
                             {isFull ? '마감' : `잔여 ${remaining}/${hourlyCapacity}`}
@@ -544,9 +596,16 @@ export function ClinicBookingModal({
                 <div className="space-y-2 pt-1">
                   <button
                     type="submit"
-                    className="w-full py-3.5 px-6 text-sm font-semibold text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] rounded-lg transition-colors cursor-pointer min-h-[44px]"
+                    disabled={!activeSelectedSlot}
+                    className={`w-full py-3.5 px-6 text-sm font-semibold rounded-lg transition-colors min-h-[44px] ${
+                      activeSelectedSlot
+                        ? 'text-[#FAF9F6] bg-[#1C1B19] hover:bg-[#7C634B] cursor-pointer'
+                        : 'text-[#8A7D75] bg-[#F2EFE9] border border-[#E5E0D8] cursor-not-allowed'
+                    }`}
                   >
-                    {activeDay.monthDayLabel} ({activeDay.weekdayLabel}) {selectedSlot} 진료예약 확정하기
+                    {activeSelectedSlot
+                      ? `${activeDay.monthDayLabel} (${activeDay.weekdayLabel}) ${activeSelectedSlot} 진료예약 확정하기`
+                      : '선택하신 날짜의 모든 시간대가 마감되었습니다'}
                   </button>
 
                   {onSwitchToConsultForm && (
@@ -645,13 +704,25 @@ export function ClinicBookingModal({
                   <span>
                     ※ 현재 브라우저 임시 테스트 저장 방식이며, 차후 서버 DB 연동 시 전 기기에 실시간 동기화됩니다.
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleResetDemoCounts}
-                    className="text-[#7C634B] font-medium hover:underline cursor-pointer"
-                  >
-                    테스트 예약수 초기화
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handlePreviewSlotSoldOut();
+                        setActiveTab('customer');
+                      }}
+                      className="text-[#C21875] font-semibold hover:underline cursor-pointer"
+                    >
+                      첫 시간대 마감 미리보기
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResetDemoCounts}
+                      className="text-[#7C634B] font-medium hover:underline cursor-pointer"
+                    >
+                      테스트 예약수 초기화
+                    </button>
+                  </div>
                 </div>
               </div>
 
